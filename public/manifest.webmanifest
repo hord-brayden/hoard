@@ -1,0 +1,14 @@
+{
+  "name": "Hoard",
+  "short_name": "Hoard",
+  "description": "Passwords locked to your YubiKey, with post-quantum encryption.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#161618",
+  "theme_color": "#161618",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

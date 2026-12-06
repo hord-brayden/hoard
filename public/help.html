@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Everything you need to know to use Hoard safely: setup, your keys, the Emergency Kit, post-quantum encryption, common attacks and safe habits.">
+<title>How Hoard works · Hoard</title>
+<link rel="stylesheet" href="docs.css">
+<link rel="icon" href="icon.svg">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="icon.svg" alt="">Hoard</a>
+  <nav><a class="on" href="help.html">How it works</a><a href="security.html">Security details</a><a class="open" href="./">Open Hoard</a></nav>
+</header>
+<main>
+<h1>How Hoard works</h1>
+<p class="lede">Everything you need to use Hoard safely, in plain language. No technical background needed. Reading it all takes about 15 minutes; the first three sections get you started in five.</p>
+
+<nav class="toc" aria-label="Contents"><ol>
+  <li><a href="#what">Hoard in one minute</a></li>
+  <li><a href="#need">What you need</a></li>
+  <li><a href="#setup">Setting up (10 minutes, once)</a></li>
+  <li><a href="#daily">Everyday use</a></li>
+  <li><a href="#keys">Your keys and PIN</a></li>
+  <li><a href="#kit">The Emergency Kit</a></li>
+  <li><a href="#file">Your vault file and other devices</a></li>
+  <li><a href="#pqc">What "post-quantum" means</a></li>
+  <li><a href="#attacks">What Hoard protects you from</a></li>
+  <li><a href="#limits">What Hoard can't protect you from</a></li>
+  <li><a href="#habits">Safe habits checklist</a></li>
+  <li><a href="#wrong">If something goes wrong</a></li>
+  <li><a href="#family">Helping family members</a></li>
+  <li><a href="#glossary">Glossary</a></li>
+  <li><a href="#faq">Questions</a></li>
+</ol></nav>
+
+<h2 id="what">1. Hoard in one minute</h2>
+<p>Hoard is a <b>locked box for your passwords</b>. The box is a single file, called your <b>vault</b>. It holds your logins, two-factor codes, secret notes, and things like Wi-Fi passwords or API keys.</p>
+<p>The only things that open the box are:</p>
+<ul>
+  <li><b>Your key</b>: a small YubiKey you plug in or tap (or Face ID / Touch ID on your own device), <b>plus</b> the key's PIN.</li>
+  <li><b>Your Emergency Kit</b>: a printed code you keep in a safe place, for when every key is lost.</li>
+</ul>
+<p>Without one of those, the vault is meaningless scrambled data to everyone: a thief, a hacker, your cloud provider, and even the people who made Hoard. There is no Hoard company server holding your passwords, no account, and no "forgot password" link that someone could trick.</p>
+<div class="box ok"><p><b>The big idea:</b> instead of one master password that can be guessed, phished or reused, Hoard is locked to a physical object you hold. Someone on the other side of the world can't touch your key.</p></div>
+
+<h2 id="need">2. What you need</h2>
+<ul>
+  <li><b>Two YubiKeys</b> (or one YubiKey plus Face ID / Touch ID on a device you own). One is your everyday key, the other is your spare. Any YubiKey 5 series or Security Key series works. Keys with <b>NFC</b> can be tapped on phones.</li>
+  <li><b>A PIN on each key.</b> If a key has never had one, the browser asks you to create one during setup. Choose 6 or more characters you'll remember. It is not your bank PIN.</li>
+  <li><b>An up-to-date browser</b>: Chrome, Edge or Safari. Tested so far: Chrome on Mac, and Safari on iPhone tapping a YubiKey with NFC. Firefox, Windows and Android should work and are being tested.</li>
+  <li><b>A printer</b> (or a pen) for your Emergency Kit.</li>
+  <li>The real address: <b><a href="./">hoard-vault.pages.dev</a></b>. Bookmark it. Always check the address bar says exactly this.</li>
+</ul>
+
+<h2 id="setup">3. Setting up (10 minutes, once)</h2>
+<ol class="steps">
+  <li><b>Open Hoard</b> at <a href="./">hoard-vault.pages.dev</a> and choose <b>Create a new vault</b>.</li>
+  <li><b>Pick "Security key"</b>, give it a name you'll recognize (for example "Blue key"), and press <b>Step 1</b>. Plug in or tap the key, enter its PIN if asked, and touch the gold disk.</li>
+  <li><b>Press Step 2</b> and touch the <i>same</i> key again. This locks your new vault to that key. Your vault now exists.</li>
+  <li><b>Add your spare key</b>: on the <i>Keys &amp; Emergency Kit</i> screen, name your second key and repeat Steps 1 and 2 with it. Either key will now open the vault.</li>
+  <li><b>Make your Emergency Kit</b>: press <b>Make my Emergency Kit</b>, print it (or copy the code by hand, carefully), and type the last five characters to confirm. Put the printout somewhere safe (see <a href="#kit">section 6</a>).</li>
+  <li><b>Save a copy of your vault file</b>: open <i>Backup &amp; file</i>. On a computer with Chrome or Edge, choose <b>Link a file</b> and save it in iCloud Drive or Google Drive: every change then saves there automatically. Otherwise press <b>Download</b>.</li>
+  <li><b>Add your passwords</b> with <b>+ New</b>, or bring them all in at once with <i>Import &amp; export</i> (from 1Password, Bitwarden, Chrome or Apple Passwords). Delete the exported CSV file afterwards and empty the trash.</li>
+</ol>
+<p>That's it. Store your spare key somewhere other than your everyday key (a drawer at home, not your keychain).</p>
+
+<h2 id="daily">4. Everyday use</h2>
+<ol class="steps">
+  <li>Open <a href="./">hoard-vault.pages.dev</a> (or tap the Hoard icon if you added it to your home screen).</li>
+  <li>Tap your key's name, then touch the key (and enter its PIN if asked). On iPhone, hold the key flat against the top back of the phone.</li>
+  <li>Find what you need: search with the box at the top, or pick a category on the left.</li>
+  <li>Press <b>Copy</b> next to the username, password or 2FA code, and paste it where you need it. Copied passwords are wiped from the clipboard after 30 seconds.</li>
+  <li>Press <b>Lock</b> when you're done. Hoard also locks itself after 5 minutes of no activity (you can change this in Settings).</li>
+</ol>
+<h3>The three kinds of item</h3>
+<div class="cards">
+  <div><p><b>🔑 Logins</b><br>Website, username, password, and an optional 2FA setup key. If you add the 2FA key, Hoard shows the changing 6-digit code, so you don't need a separate authenticator app.</p></div>
+  <div><p><b>🧩 API keys &amp; secrets</b><br>Anything that's just a secret value: software keys, tokens, door codes, account numbers.</p></div>
+  <div><p><b>📝 Secure notes</b><br>Free text: recovery codes, Wi-Fi details, safe combinations, instructions for family.</p></div>
+</div>
+<h3>Making strong passwords</h3>
+<p>When you add or change a login, press <b>Generate strong password</b>. Hoard creates a random password (20 characters by default) that nobody could guess. You never need to remember it; Hoard does. Use a different one for every site. <i>Password check</i> in the sidebar lists any that are weak or used more than once.</p>
+<h3>Saving</h3>
+<p>Changes save automatically, encrypted, on the device you're using. The top bar shows <i>Saved on this device</i>. If you linked a file, it shows <i>Saved to vault.hoard</i>. A yellow dot next to <i>Backup &amp; file</i> means your file copy is behind: download a fresh one.</p>
+
+<h2 id="keys">5. Your keys and PIN</h2>
+<p>A YubiKey is a tiny, specialized computer. Inside it is a secret that was created there and <b>can never be copied out</b>, not even by you. When Hoard asks, the key uses that secret to produce the unlock code for your vault, but only after three checks:</p>
+<ol>
+  <li><b>It's the real Hoard website.</b> The key knows which website it was set up for and refuses everyone else. A fake look-alike site gets nothing, even if you touch the key and type your PIN there.</li>
+  <li><b>You typed the right PIN.</b> This proves it's you, not someone who picked up your key.</li>
+  <li><b>You physically touched it.</b> This proves a human is present, so malware can't quietly use it in the background.</li>
+</ol>
+<h3>About the PIN</h3>
+<ul>
+  <li>The PIN lives in the key, not in Hoard. Hoard never sees it; you type it into the browser's own window.</li>
+  <li>After 3 wrong tries in a row, unplug and re-insert the key to try again. After <b>8 wrong tries in total</b>, the key permanently locks its passkey feature to protect you. It can only be reset, which erases every passkey and security-key login stored on it, including ones you use for other websites. That's why you have a spare key and an Emergency Kit.</li>
+  <li>Don't write the PIN on the key, on your Emergency Kit, or in Hoard. A PIN you'll remember is better than a long one you won't.</li>
+</ul>
+<h3>Why two keys?</h3>
+<p>Keys get lost, washed, run over and dropped down drains. With a spare, losing one is a 5-minute inconvenience instead of an emergency. Keep the spare somewhere different from your everyday key.</p>
+<h3>Adding or removing a key</h3>
+<p>Open <i>Keys &amp; Emergency Kit</i>.</p>
+<ul>
+  <li><b>Adding</b> a key changes your vault file. Older copies don't know the new key, so make sure other devices use the newest file.</li>
+  <li><b>Removing</b> a key gives your vault a brand-new master key. You touch each key you're keeping once. After that, the removed key can't open anything saved from then on. It <i>can</i> still open copies saved before, so if a key was stolen, also change your most important passwords (email, bank).</li>
+</ul>
+
+<h2 id="kit">6. The Emergency Kit ("break glass")</h2>
+<p>The Emergency Kit is a printed page with a 30-character recovery code, like <code>7KQ2M-0D9XR-…</code>. If every key is lost or broken (a fire, a flood, a theft), the code opens your vault so you can set up new keys.</p>
+<div class="box"><p><b>Treat it like cash or a house deed.</b> Anyone who has both the code <i>and</i> your vault file can open your vault. That's why it lives on paper, not on any computer or phone.</p></div>
+<h3>Where to keep it</h3>
+<ul>
+  <li>A fireproof home safe, a bank safe-deposit box, or sealed in an envelope with one person you trust completely (a spouse, or a parent with a safe).</li>
+  <li><b>Not</b> in your wallet, a photo, an email, a note on your phone, cloud storage, or a password manager.</li>
+  <li>Not in the same place as your spare key, if you can help it. One disaster shouldn't take both.</li>
+</ul>
+<h3>Using it</h3>
+<ol class="steps">
+  <li>Open Hoard, open your vault (from the browser or your vault file), and choose <b>Lost your keys? Use your Emergency Kit</b>.</li>
+  <li>Type the code. Capitals and dashes don't matter, and Hoard catches typos instantly. Opening takes a few seconds on purpose: that makes guessing codes impossibly slow.</li>
+  <li>Hoard takes you straight to <i>Keys</i>: add a new key, then make a <b>new Emergency Kit</b> and shred the old one. The used code has now been typed into a device, so it's retired.</li>
+</ol>
+<h3>Keeping it current</h3>
+<p>When you remove a key or replace the kit, Hoard asks for your current code (to keep the same printout) or makes a new one. A replaced kit stops working for copies saved afterwards, so shred old printouts.</p>
+
+<h2 id="file">7. Your vault file and other devices</h2>
+<p>Your vault lives in two places:</p>
+<ul>
+  <li><b>In your browser</b> on each device where you've opened it. That's what <i>Unlock my vault</i> opens.</li>
+  <li><b>As a <code>.hoard</code> file</b>: your backup, and how you move the vault between devices.</li>
+</ul>
+<p>The file is fully encrypted. It's safe in iCloud Drive, Google Drive, Dropbox, email or a USB stick, because it's useless without a key or your Emergency Kit. The only readable parts are the names you gave your keys, so don't name a key anything private.</p>
+<h3>Using a second device (phone, laptop)</h3>
+<ol class="steps">
+  <li>Get the newest <code>.hoard</code> file onto it: AirDrop, iCloud Drive / Files, Google Drive, or email it to yourself.</li>
+  <li>Open <a href="./">hoard-vault.pages.dev</a> on that device and choose <b>Open a .hoard file</b>.</li>
+  <li>Tap your key's name and touch your key (on iPhone, tap the key against the top of the phone).</li>
+</ol>
+<div class="box warn"><p><b>Devices don't sync by themselves.</b> If you change something on your laptop, your phone won't see it until you move the newest file over. The simplest habit: make changes on one main device (a computer with a linked file in iCloud Drive or Google Drive is ideal), and refresh your phone from that file now and then. If you open an older copy, Hoard warns you.</p></div>
+<h3>Add Hoard to your home screen</h3>
+<p>On iPhone, open the site in Safari, tap the Share button, then <b>Add to Home Screen</b>. On Android or desktop Chrome, use the menu's <b>Install</b> or <b>Add to home screen</b>. It then opens like an app.</p>
+
+<h2 id="pqc">8. What "post-quantum" means</h2>
+<p>Most of the internet's security today relies on math problems that ordinary computers can't solve in any reasonable time. Large <b>quantum computers</b>, which are being built now, will be able to solve some of them. When that happens, a lot of today's encryption breaks.</p>
+<p>That creates a real risk called <b>"harvest now, decrypt later"</b>: an attacker can copy encrypted data <i>today</i>, store it, and unlock it years from now once a powerful enough quantum computer exists. For passwords, notes and recovery codes that stay sensitive for years, that matters.</p>
+<p>In 2024 the U.S. National Institute of Standards and Technology (NIST) published the first <b>post-quantum</b> encryption standards, designed to resist quantum computers. The NSA has told U.S. national-security systems to move to them over the next decade.</p>
+<h3>How Hoard handles it</h3>
+<ul>
+  <li><b>Your vault is double-locked</b> with the new standard (called <b>ML-KEM</b>) <i>and</i> a proven classic method (called <b>X25519</b>). Someone would have to break both. If a flaw is ever found in the new one, the classic one still protects you today; when quantum computers arrive, the new one does.</li>
+  <li><b>Your key and Emergency Kit use "symmetric" locks</b> (256-bit secret keys). Quantum computers barely dent this kind of lock: it stays far beyond anyone's reach.</li>
+  <li>The encryption itself is done by <b>age</b>, a well-known, carefully reviewed open-source encryption tool, not something invented for Hoard.</li>
+</ul>
+<p>Honest note: Hoard uses the "768" strength level of ML-KEM, which NIST recommends for general use. U.S. classified systems are required to use the larger "1024" level, so Hoard doesn't claim to meet that government rule.</p>
+
+<h2 id="attacks">9. What Hoard protects you from</h2>
+<table>
+  <tr><th>Threat</th><th>What it is</th><th>How Hoard helps</th></tr>
+  <tr><td><b>Website data breaches</b></td><td>A site you use gets hacked and its passwords leak. Attackers then try your email and password on other sites ("credential stuffing").</td><td><span class="yes">Strong.</span> A different generated password for every site means one breach can't spread. <i>Password check</i> finds reuse.</td></tr>
+  <tr><td><b>Phishing</b></td><td>A fake email or text sends you to a look-alike login page.</td><td><span class="yes">Strong for Hoard itself:</span> your key only answers the real Hoard site. <span class="part">For other sites,</span> always open them from Hoard's <b>Open</b> button or your own bookmarks, never from links in messages.</td></tr>
+  <tr><td><b>Fake Hoard websites</b></td><td>A copy of Hoard at a different address that tries to steal your vault.</td><td><span class="yes">Strong.</span> Your key refuses to unlock for any other address. Check for <b>hoard-vault.pages.dev</b> anyway.</td></tr>
+  <tr><td><b>Stolen or lost laptop/phone</b></td><td>Someone gets your device.</td><td><span class="yes">Strong.</span> The vault on it is encrypted and needs your key and PIN. Hoard locks itself when idle.</td></tr>
+  <tr><td><b>Stolen YubiKey</b></td><td>Someone takes your key.</td><td><span class="yes">Strong.</span> They also need your PIN (8 guesses at most, then the key locks itself) <i>and</i> your vault file. Remove the stolen key in Hoard anyway.</td></tr>
+  <tr><td><b>Leaked vault file</b></td><td>Your cloud account is hacked, or a USB stick is lost.</td><td><span class="yes">Strong.</span> The file is encrypted; it needs a key or the Emergency Kit.</td></tr>
+  <tr><td><b>Quantum computers</b></td><td>"Harvest now, decrypt later."</td><td><span class="yes">Designed for it.</span> See <a href="#pqc">section 8</a>.</td></tr>
+  <tr><td><b>Password guessing</b></td><td>Trying millions of master passwords.</td><td><span class="yes">Not possible:</span> there's no master password to guess. Emergency Kit codes are far too long to guess, and checking each guess is deliberately slow.</td></tr>
+  <tr><td><b>SIM-swap and text-message 2FA theft</b></td><td>A criminal moves your phone number to their SIM to receive your codes.</td><td><span class="part">Helps.</span> Store app-based 2FA keys in Hoard instead of using text messages where sites allow it, and add a YubiKey directly to your most important accounts (email, bank).</td></tr>
+  <tr><td><b>A Hoard company breach</b></td><td>The service you trust gets hacked.</td><td><span class="yes">Doesn't apply.</span> There's no Hoard server with your data.</td></tr>
+  <tr><td><b>Phone-call and support scams</b></td><td>Someone calls pretending to be your bank or "tech support" and asks for a code.</td><td><span class="part">Your habit is the protection.</span> Nobody legitimate ever needs your PIN, your Emergency Kit code, or a 2FA code read aloud. Hang up and call back on the official number.</td></tr>
+</table>
+
+<h2 id="limits">10. What Hoard can't protect you from</h2>
+<p>No tool is magic. Knowing the limits helps you stay safe:</p>
+<ul>
+  <li><b>Malware on an unlocked device.</b> If a computer is infected, malicious software can see what's on the screen and what you copy while Hoard is unlocked. Keep your devices updated, don't install software from unknown sources, and lock Hoard when you're done.</li>
+  <li><b>Someone using your unlocked device.</b> If you walk away from an unlocked vault, anyone at the keyboard can read it. Lock it, or let auto-lock do its job.</li>
+  <li><b>Shoulder-surfing.</b> Someone watching your screen, or filming you type your PIN.</li>
+  <li><b>Losing every key and the Emergency Kit.</b> Then nobody can open the vault, including us. That's the price of real security, which is why the spare key and the kit matter.</li>
+  <li><b>Old copies after removing a key.</b> A removed key still opens copies saved before it was removed. If a key was stolen, change your important passwords.</li>
+  <li><b>Whoever runs the website.</b> Hoard is code delivered by a website. If the account that publishes it were hacked, an attacker could change that code. The publishing account is protected with a hardware key, and the source code is public so anyone can check it. Technical details are in the <a href="security.html">security guide</a>.</li>
+  <li><b>Sites with weak security of their own.</b> Hoard keeps your passwords strong and unique, but it can't fix a website that stores them badly.</li>
+</ul>
+
+<h2 id="habits">11. Safe habits checklist</h2>
+<ul>
+  <li>☐ Two keys set up, kept in different places.</li>
+  <li>☐ Emergency Kit printed and stored safely; nothing digital.</li>
+  <li>☐ A recent <code>.hoard</code> file backed up (linked file, or downloaded after changes).</li>
+  <li>☐ Hoard bookmarked; you always check the address is <b>hoard-vault.pages.dev</b>.</li>
+  <li>☐ A unique generated password for every site; <i>Password check</i> shows no reuse.</li>
+  <li>☐ Your email account has its own strong password and 2FA (ideally your YubiKey), because email can reset everything else.</li>
+  <li>☐ Devices and browsers kept up to date.</li>
+  <li>☐ Lock Hoard when you walk away. Never share your PIN or kit code with anyone, including anyone who calls you.</li>
+  <li>☐ After importing from another password manager, delete the CSV file and empty the trash.</li>
+  <li>☐ Once a year: unlock with your spare key to make sure it still works, and check your Emergency Kit is where you left it.</li>
+</ul>
+
+<h2 id="wrong">12. If something goes wrong</h2>
+<details><summary>I lost one key</summary><p>Open Hoard with your other key, go to <i>Keys &amp; Emergency Kit</i>, and <b>remove</b> the lost key (you'll touch the key you still have). Then add a replacement key. If the key might have been stolen along with your PIN, change your most important passwords too.</p></details>
+<details><summary>I lost all my keys</summary><p>Get your Emergency Kit. Open Hoard, open your vault, choose <b>Lost your keys? Use your Emergency Kit</b>, and type the code. Then add new keys and make a new kit.</p></details>
+<details><summary>I lost all my keys and the Emergency Kit</summary><p>Unfortunately, nobody can open the vault, by design. Use each website's own "forgot password" process to regain your accounts, starting with your email.</p></details>
+<details><summary>I forgot my key's PIN, or the key says it's locked</summary><p>Use your spare key (or Emergency Kit) to open Hoard and remove the locked key. A locked key can be reset with the free Yubico Authenticator app, but <b>resetting erases every passkey and security-key login on it</b>, including ones you use for other websites. Then add it back to Hoard as a new key.</p></details>
+<details><summary>Touching the key does nothing</summary><p>Make sure only one key is connected and that you tapped the right key's name. On iPhone, choose "Other options" → Security key if asked, and hold the key flat against the top back of the phone until it vibrates. Unplug and re-insert USB keys. Updating your browser fixes most other problems. The <i>Step log</i> at the bottom of the page shows what happened and contains no secrets, so it's safe to share with whoever helps you.</p></details>
+<details><summary>"This is an older copy" warning</summary><p>You opened an older version of your vault than one this browser has seen. If you meant to restore a backup, continue. Otherwise, lock and open your newest file.</p></details>
+<details><summary>I think someone saw my Emergency Kit code</summary><p>Open Hoard with a key, go to <i>Keys &amp; Emergency Kit</i>, and choose <b>Make a new Emergency Kit</b>. The old code stops working for everything saved from then on. Shred the old printout.</p></details>
+<details><summary>My computer died or I got a new phone</summary><p>Open Hoard on the new device, choose <b>Open a .hoard file</b>, and pick your newest backup. Your keys work on any device.</p></details>
+<details><summary>I cleared my browser's data</summary><p>The browser copy is gone, but your <code>.hoard</code> file isn't. Choose <b>Open a .hoard file</b>.</p></details>
+
+<h2 id="family">13. Helping family members</h2>
+<ul>
+  <li>Each person gets <b>their own vault and their own keys</b>. Don't share a vault or a key.</li>
+  <li>Sit with them for setup. Let them do the touching and choose their own PIN; don't learn it.</li>
+  <li>Help them print their Emergency Kit and decide where it lives. A sealed envelope in a trusted relative's safe works well.</li>
+  <li>For an older parent, a <b>Secure note</b> called "If something happens to me" with instructions for the family is a kind thing to leave, together with telling someone where the Emergency Kit is.</li>
+  <li>Hoard can't see anyone's vault, and neither can the person who helped set it up.</li>
+</ul>
+
+<h2 id="glossary">14. Glossary</h2>
+<dl>
+  <dt>Vault</dt><dd>Your encrypted collection of passwords and notes.</dd>
+  <dt>.hoard file</dt><dd>Your vault saved as a file. Encrypted; safe to back up anywhere.</dd>
+  <dt>YubiKey / security key</dt><dd>A small hardware device that holds a secret which can't be copied out, used to prove it's you.</dd>
+  <dt>Passkey</dt><dd>The modern replacement for passwords, built into phones, computers and security keys. Hoard uses the same technology.</dd>
+  <dt>PIN</dt><dd>The short code that unlocks your YubiKey. Stored in the key, never in Hoard.</dd>
+  <dt>NFC</dt><dd>Tap-to-connect, like contactless payment. Lets you tap a YubiKey on a phone.</dd>
+  <dt>Emergency Kit</dt><dd>A printed recovery code that opens your vault if all keys are lost.</dd>
+  <dt>Encryption</dt><dd>Scrambling data so only someone with the right key can unscramble it.</dd>
+  <dt>Post-quantum</dt><dd>Encryption designed to stay secure even against future quantum computers.</dd>
+  <dt>2FA / one-time code</dt><dd>A second check when logging in, often a 6-digit code that changes every 30 seconds.</dd>
+  <dt>Phishing</dt><dd>Tricking you into entering details on a fake website or giving them to a fake caller.</dd>
+  <dt>Malware</dt><dd>Malicious software on a device.</dd>
+</dl>
+
+<h2 id="faq">15. Questions</h2>
+<details><summary>Can the people who made Hoard see my passwords?</summary><p>No. Everything is encrypted and decrypted on your own device, and the Hoard page is technically blocked by your browser from sending data anywhere. There's no account and no server that holds your vault.</p></details>
+<details><summary>What if the Hoard website disappears?</summary><p>Your vault file is in a standard, documented format, and Hoard's source code is public. Anyone technical can run their own copy. Keep an occasional <b>Export</b> in mind if you ever decide to leave (and delete that export right after importing it elsewhere).</p></details>
+<details><summary>Is it safe to keep my vault file in iCloud or Google Drive?</summary><p>Yes. It's encrypted, and useless without one of your keys or your Emergency Kit. Keeping it there is a good backup.</p></details>
+<details><summary>Why do I need to touch the key and type a PIN every time?</summary><p>Touching proves a person is present (malware can't fake it); the PIN proves it's you (a thief with your key can't). Together they replace a long master password.</p></details>
+<details><summary>Can I use Face ID instead of a YubiKey?</summary><p>Yes: choose "This device" when adding a key. It's convenient, but it only works on that device (or your devices that share the same Apple or Google account), so keep a YubiKey as well.</p></details>
+<details><summary>Should I still use 2FA on my accounts?</summary><p>Yes. Turn it on everywhere you can. Hoard can store the 2FA setup key and show the codes, and for your most important accounts you can also add your YubiKey directly as a passkey or security key.</p></details>
+</main>
+<footer>Hoard · <a href="./">Open Hoard</a> · <a href="security.html">Security details for technical reviewers</a> · <a href="https://github.com/hord-brayden/hoard">Source code</a></footer>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Hoard technical security design: architecture, cryptography, file format, protocols, threat model, limitations and the planned lease service.">
+<title>Security design · Hoard</title>
+<link rel="stylesheet" href="docs.css">
+<link rel="icon" href="icon.svg">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="icon.svg" alt="">Hoard</a>
+  <nav><a href="help.html">How it works</a><a class="on" href="security.html">Security details</a><a class="open" href="./">Open Hoard</a></nav>
+</header>
+<main>
+<h1>Security design</h1>
+<p class="lede">For auditors and technical reviewers. Format version <code>lite-1</code>. Status: internal review complete; no independent audit yet. The source is public at <a href="https://github.com/hord-brayden/hoard">github.com/hord-brayden/hoard</a>, and this document describes exactly what it does.</p>
+
+<nav class="toc" aria-label="Contents"><ol>
+  <li><a href="#summary">Summary</a></li>
+  <li><a href="#arch">Architecture and trust boundaries</a></li>
+  <li><a href="#primitives">Primitives</a></li>
+  <li><a href="#hierarchy">Key hierarchy</a></li>
+  <li><a href="#format">File format</a></li>
+  <li><a href="#prf">WebAuthn PRF details</a></li>
+  <li><a href="#kit">Emergency Kit code</a></li>
+  <li><a href="#protocols">Protocols</a></li>
+  <li><a href="#pq">Post-quantum analysis</a></li>
+  <li><a href="#browser">Browser hardening</a></li>
+  <li><a href="#threats">Threat model</a></li>
+  <li><a href="#limits">Known limitations</a></li>
+  <li><a href="#lease">Planned: lease service</a></li>
+  <li><a href="#supply">Supply chain and verification</a></li>
+  <li><a href="#tests">Testing</a></li>
+  <li><a href="#audit">Auditor checklist</a></li>
+  <li><a href="#refs">References</a></li>
+</ol></nav>
+
+<h2 id="summary">1. Summary</h2>
+<ul>
+  <li>A static single-page app. All encryption happens client-side; there is no backend. CSP <code>connect-src 'none'</code> makes the page incapable of network I/O after load.</li>
+  <li>Each vault has its own hybrid post-quantum age identity <b>V</b> (ML-KEM-768 + X25519, X-Wing combiner). Vault contents are age-encrypted to V's recipient.</li>
+  <li>V is stored only in wrapped form: once per enrolled authenticator, age-encrypted with a key derived from the authenticator's WebAuthn PRF (CTAP2 <code>hmac-secret</code>) output, and optionally once under an Emergency Kit code via age's scrypt recipient.</li>
+  <li>All cryptography is performed by <b>typage</b> (<code>age-encryption</code> 0.3.1, pinned), the reference TypeScript implementation of age, built on the audited <code>@noble</code> libraries. Hoard composes age operations and implements no primitives.</li>
+  <li>Unlock requires possession of an enrolled authenticator, user verification (PIN or biometric) and user presence, bound to the origin's RP ID. Alternatively, the 125-bit Emergency Kit code.</li>
+</ul>
+
+<h2 id="arch">2. Architecture and trust boundaries</h2>
+<div class="diagram">  ┌─────────────────────────── user's device ────────────────────────────┐
+  │  browser tab: https://hoard-vault.pages.dev  (CSP: no network)        │
+  │   app.js ── typage (age) ── WebCrypto                                  │
+  │     │  navigator.credentials.get(PRF)        localStorage: .hoard JSON │
+  │     ▼                                        IndexedDB: file handle    │
+  │  ┌──────────────┐ CTAP2 hmac-secret (USB/NFC)                          │
+  │  │ authenticator│  secret never leaves; checks RP ID, PIN/UV, touch    │
+  │  └──────────────┘                                                      │
+  │  .hoard file  ⇄  user's storage (iCloud/Drive/USB): untrusted, opaque  │
+  └────────────────────────────────────────────────────────────────────────┘
+  Cloudflare Pages: serves static files only (trusted for code integrity)</div>
+<table>
+  <tr><th>Component</th><th>Trusted for</th><th>Not trusted for</th></tr>
+  <tr><td>Authenticator (YubiKey, platform passkey)</td><td>Keeping its credential secret; enforcing RP ID, UV and UP</td><td>Anything else</td></tr>
+  <tr><td>Browser / OS</td><td>Enforcing CSP and same-origin, a correct WebAuthn client, memory isolation</td><td>(If compromised, all bets are off; see <a href="#limits">limitations</a>)</td></tr>
+  <tr><td>Static host (Cloudflare Pages) and deploy account</td><td><b>Integrity of the delivered code</b></td><td>Confidentiality: it never sees vault data</td></tr>
+  <tr><td>Storage of the .hoard file (cloud drives, email, USB)</td><td>Nothing (availability only)</td><td>Confidentiality, integrity, freshness</td></tr>
+</table>
+
+<h2 id="primitives">3. Primitives</h2>
+<table>
+  <tr><th>Purpose</th><th>Construction</th><th>Source</th></tr>
+  <tr><td>Vault content encryption</td><td>age v1: per-file 128-bit file key → HKDF-SHA-256 → ChaCha20-Poly1305 STREAM, 64 KiB chunks</td><td>typage</td></tr>
+  <tr><td>Vault recipient V</td><td>age <code>mlkem768x25519</code> stanza: X-Wing (ML-KEM-768 + X25519) via HPKE (KEM 0x647A), label <code>age-encryption.org/mlkem768x25519</code></td><td>typage, @noble/post-quantum</td></tr>
+  <tr><td>Authenticator wrap of V</td><td>age <code>age-encryption.org/fido2prf</code> stanza: 16-byte random nonce; key = HKDF-Extract-SHA-256(salt = label, IKM = PRF<sub>1</sub> ‖ PRF<sub>2</sub>); file key sealed with ChaCha20-Poly1305 (fixed nonce, single-use key)</td><td>typage webauthn</td></tr>
+  <tr><td>Emergency Kit wrap of V</td><td>age scrypt stanza: 16-byte salt, N = 2<sup>17</sup>, r = 8, p = 1, ChaCha20-Poly1305</td><td>typage</td></tr>
+  <tr><td>Kit code checksum</td><td>first 25 bits of SHA-256(<code>"hoard-recovery-v1:"</code> ‖ body)</td><td>WebCrypto</td></tr>
+  <tr><td>Randomness</td><td><code>crypto.getRandomValues</code> (keys, nonces, kit codes, generated passwords via rejection sampling)</td><td>WebCrypto</td></tr>
+  <tr><td>TOTP display</td><td>RFC 6238 HMAC-SHA-1/256/512</td><td>WebCrypto</td></tr>
+</table>
+
+<h2 id="hierarchy">4. Key hierarchy</h2>
+<div class="diagram">  Authenticator k (YubiKey / passkey)            Emergency Kit code (125-bit)
+     │ CTAP2 hmac-secret(PRF salts from nonce)        │ scrypt(N=2^17, r=8, p=1)
+     ▼                                                ▼
+  K_k = HKDF-Extract(...)                          K_kit
+     │ ChaCha20-Poly1305                              │ ChaCha20-Poly1305
+     ▼                                                ▼
+  keys[k].wrapped = age(V)                         recovery.wrapped = age(V)
+                    \                              /
+                     ──────►  V: AGE-SECRET-KEY-PQ-1…  (ML-KEM-768 + X25519)
+                                   │ X-Wing / HPKE
+                                   ▼
+                     data = age(JSON vault) → recipient(V)</div>
+<p>Saving re-encrypts <code>data</code> to recipient(V) without touching any authenticator. V exists in plaintext only in page memory while unlocked, and is dropped on lock (manual, idle timeout, cross-tab change, tab close).</p>
+
+<h2 id="format">5. File format (<code>lite-1</code>)</h2>
+<p>UTF-8 JSON, maximum 5 MiB. Parsed strictly: unknown top-level shapes are rejected, and the fields below are re-constructed from validated values (no pass-through of unknown properties).</p>
+<table>
+  <tr><th>Field</th><th>Type / validation</th><th>Meaning</th></tr>
+  <tr><td><code>hoard</code></td><td><code>"lite-1"</code></td><td>Format tag</td></tr>
+  <tr><td><code>rev</code></td><td>integer 0 ≤ rev &lt; 2<sup>31</sup></td><td>Save counter (plaintext hint; authoritative copy inside <code>data</code>)</td></tr>
+  <tr><td><code>keys[]</code></td><td>1–20 entries</td><td>One per enrolled authenticator</td></tr>
+  <tr><td><code>keys[].label</code></td><td>string ≤ 60</td><td>User-chosen display name. <b>Plaintext metadata.</b></td></tr>
+  <tr><td><code>keys[].cred</code></td><td><code>^AGE-PLUGIN-FIDO2PRF-1[0-9A-Z]+$</code>, ≤ 2000</td><td>Bech32 CBOR: version, credential ID, RP ID, transports. Not secret (for non-discoverable credentials the ID is an authenticator-sealed blob).</td></tr>
+  <tr><td><code>keys[].wrapped</code></td><td>base64 age file, ≤ 10000</td><td>age(V) → fido2prf</td></tr>
+  <tr><td><code>recovery</code></td><td>optional <code>{wrapped: base64 age, created: number}</code></td><td>age(V) → scrypt(kit code)</td></tr>
+  <tr><td><code>data</code></td><td>base64 age file</td><td>age(vault JSON) → recipient(V)</td></tr>
+</table>
+<p>Inner vault JSON: <code>{ name ≤ 100, id (UUID), revision, items[≤ 20000] }</code>. Each item has only the whitelisted fields <code>id, kind ∈ {login, secret, note}, title, username, password, url, totp, notes</code> (strings ≤ 100000) and <code>updated</code> (number). Anything else is rejected as damaged.</p>
+<p><b>Visible to anyone holding the file:</b> format, save counter, number and labels of keys, RP ID and transports per key, whether an Emergency Kit exists and when it was made, and approximate vault size.</p>
+
+<h2 id="prf">6. WebAuthn PRF details</h2>
+<ul>
+  <li><b>Enrollment</b> (<code>createCredential</code>): <code>residentKey: "discouraged"</code> for security keys (no discoverable-credential slot consumed; the key's existing passkeys are unaffected), <code>"required"</code> for platform passkeys; <code>userVerification: "required"</code>; <code>extensions: { prf: {} }</code>; enrollment fails unless <code>prf.enabled</code> is reported.</li>
+  <li><b>Evaluation</b>: <code>allowCredentials = [cred]</code>, <code>userVerification: "required"</code>, <code>rpId</code> from the credential record. PRF inputs are <code>"age-encryption.org/fido2prf" ‖ 0x01 ‖ nonce</code> and <code>… ‖ 0x02 ‖ nonce</code>. The client hashes each to an hmac-secret salt (<code>SHA-256("WebAuthn PRF" ‖ 0x00 ‖ input)</code>) per the WebAuthn spec, so the PRF is domain-separated from other uses of the same credential.</li>
+  <li>Two PRF outputs are combined so a single user-presence event can't be used to decrypt two different files.</li>
+  <li>UV is always required. CTAP2.1 authenticators derive different <code>hmac-secret</code> outputs with and without UV, so requiring it consistently is also a correctness property.</li>
+  <li><b>RP binding</b>: credentials are scoped to <code>hoard-vault.pages.dev</code>, which is on the Public Suffix List under <code>pages.dev</code>, so no other site can claim that RP ID. Phishing origins can't obtain PRF output.</li>
+  <li>Every ceremony is started directly from a user gesture (one button per ceremony), which some browsers require.</li>
+</ul>
+
+<h2 id="kit">7. Emergency Kit code</h2>
+<ul>
+  <li>30 Crockford base32 characters, shown as six groups of five. The first 25 are uniformly random (256 is a multiple of 32, so there's no bias): <b>125 bits</b>. The last 5 are a 25-bit checksum, which gives instant typo detection before the scrypt step and a 2<sup>−25</sup> chance of accepting a mistyped code (which then simply fails to decrypt).</li>
+  <li>Input normalization: case-folding, separators removed, O→0, I/L→1.</li>
+  <li>Offline attack cost with the file: 2<sup>125</sup> × scrypt(2<sup>17</sup>, 8, 1). Infeasible classically; Grover gives at best a quadratic speedup on a memory-hard function, which leaves it far out of reach.</li>
+  <li>The code is shown once, must be confirmed by retyping its last group, and is never stored by Hoard. Printing uses a print-only DOM section that is removed after printing.</li>
+  <li>Single factor by design (break glass). Its security is physical custody; see the user guide.</li>
+</ul>
+
+<h2 id="protocols">8. Protocols</h2>
+<h3>Create</h3>
+<p>Generate V (pre-generated before the first tap to keep the gesture fresh) → <code>create</code> credential → PRF wrap of V (second tap) → vault <code>{revision 0}</code> → save.</p>
+<h3>Unlock</h3>
+<p>User picks a key label → PRF unwrap → V → decrypt <code>data</code> → validate → rollback check (below). With the kit: normalize and verify the checksum → scrypt unwrap → V. The UI routes to Keys with a prompt to enroll a new key and replace the kit.</p>
+<h3>Add key</h3>
+<p>Create credential → PRF wrap of the <i>current</i> V → append. Older copies don't contain the entry.</p>
+<h3>Remove key / replace or remove kit (rotation)</h3>
+<p>Generate V′ → for each kept key, PRF wrap of V′ (one touch each; unavailable keys may be dropped) → for the kit: re-wrap V′ under the existing code (verified first by unwrapping the old entry), or a new code, or none → re-encrypt <code>data</code> to recipient(V′) → save. A removed key, or an old kit code, combined with <i>any</i> pre-rotation copy still yields V and that copy's contents, but cannot open post-rotation copies.</p>
+<h3>Save</h3>
+<p>Serialized through a promise queue: <code>revision += 1</code> → seal → localStorage → linked file (File System Access API) if writable. A <code>storage</code> event from another tab locks this tab, so a stale tab can't overwrite newer data.</p>
+<h3>Rollback detection</h3>
+<p>Each browser records the highest <code>(vault.id, revision)</code> it has opened. Opening a lower revision shows a warning and doesn't update the record unless the user accepts. This is best effort and per browser; see <a href="#limits">limitations</a>.</p>
+
+<h2 id="pq">9. Post-quantum analysis</h2>
+<table>
+  <tr><th>Layer</th><th>Classical</th><th>Quantum (Shor / Grover)</th></tr>
+  <tr><td>Authenticator wrap</td><td>HMAC-SHA-256 (in the authenticator) → HKDF → ChaCha20-Poly1305-256</td><td>Symmetric only; Grover gives ~128-bit security. <span class="yes">Safe.</span></td></tr>
+  <tr><td>Kit wrap</td><td>scrypt + ChaCha20-Poly1305 over a 125-bit secret</td><td>Grover on a memory-hard KDF over 2<sup>125</sup> stays infeasible. <span class="yes">Safe.</span></td></tr>
+  <tr><td>Vault recipient V</td><td>X25519 and ML-KEM-768 (X-Wing combiner)</td><td>ML-KEM-768 (FIPS 203, NIST category 3). <span class="yes">Safe</span> if either component holds.</td></tr>
+  <tr><td>Content</td><td>ChaCha20-Poly1305 STREAM</td><td><span class="yes">Safe.</span></td></tr>
+</table>
+<p>The public half of V never appears in the file (the ML-KEM ciphertext doesn't reveal it), so even the "harvest now" attack on the KEM needs a key wrap to be broken first. Hoard doesn't claim CNSA 2.0 compliance (that suite specifies ML-KEM-1024).</p>
+
+<h2 id="browser">10. Browser hardening</h2>
+<ul>
+  <li><b>CSP</b>: <code>default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'</code>. No inline script or style, no eval, no third-party origins.</li>
+  <li><b>Other headers</b>: HSTS (2 years, includeSubDomains), <code>X-Frame-Options: DENY</code>, <code>nosniff</code>, <code>Referrer-Policy: no-referrer</code>, COOP/CORP same-origin, and a Permissions-Policy that allows only WebAuthn and clipboard-write. Plus a JavaScript frame check.</li>
+  <li><b>Origin isolation</b>: a dedicated origin that hosts nothing else, so no other app shares its storage or RP ID.</li>
+  <li><b>DOM safety</b>: all user data is inserted with <code>textContent</code> or attributes. No <code>innerHTML</code>. Links are rendered only for http(s) URLs, with <code>rel="noopener noreferrer"</code>.</li>
+  <li><b>Exposure limits</b>: secrets are masked by default and re-masked after 30 s. The clipboard is overwritten after a configurable delay (best effort; OS clipboard history is out of scope). Auto-lock is configurable from 1 to 60 minutes.</li>
+  <li><b>Parsing</b>: strict JSON shape validation with size caps on every field. age header parsing is typage's; scrypt work factors above 2<sup>20</sup> are refused (DoS bound).</li>
+  <li><b>CSV export</b> writes exact values (no formula escaping, which would corrupt secrets) behind an explicit warning not to open it in a spreadsheet.</li>
+</ul>
+
+<h2 id="threats">11. Threat model</h2>
+<table>
+  <tr><th>Adversary</th><th>Capability</th><th>Outcome</th></tr>
+  <tr><td>Holds the .hoard file</td><td>Offline analysis</td><td><span class="yes">No content.</span> Learns only the metadata in §5.</td></tr>
+  <tr><td>File + stolen authenticator</td><td>No PIN</td><td><span class="yes">No content.</span> PIN retry limit (8 for YubiKey FIDO2, then the FIDO application blocks).</td></tr>
+  <tr><td>File + authenticator + PIN</td><td>Full factor set</td><td><span class="no">Full access</span> (intended). Mitigation: remove the key (rotation) and rotate secrets.</td></tr>
+  <tr><td>File + kit code</td><td>Break-glass factor</td><td><span class="no">Full access</span> (intended). Mitigation: physical custody; replace the kit.</td></tr>
+  <tr><td>Phishing origin</td><td>Look-alike site</td><td><span class="yes">Fails:</span> RP ID mismatch, no PRF output.</td></tr>
+  <tr><td>Same-device malware, vault locked</td><td>Reads storage</td><td><span class="yes">Ciphertext only.</span> It can't use the authenticator without a touch and PIN, but it could wait for the next legitimate unlock (below).</td></tr>
+  <tr><td>Same-device malware, vault unlocked</td><td>Screen/memory/clipboard</td><td><span class="no">Compromise.</span> Out of scope for any client-side vault.</td></tr>
+  <tr><td>Malicious other tab or extension</td><td>Same-origin script injection</td><td>Prevented by CSP and origin isolation. Extensions with page access are equivalent to malware.</td></tr>
+  <tr><td>Host / deploy-account compromise</td><td>Serves modified JS</td><td><span class="no">Compromise on next unlock.</span> Mitigations: hardware-key-protected account, public source, published SHA256SUMS, user-side verification. A future signed native or extension build would remove this class.</td></tr>
+  <tr><td>Storage provider tampering</td><td>Replaces the file</td><td>Forged content: <span class="yes">impossible</span> without an authenticator or kit (all wraps are AEAD, and V is unknown). Older-copy substitution: <span class="part">detected per browser</span> (rollback record).</td></tr>
+  <tr><td>Removed key + old copy</td><td>Pre-rotation snapshot</td><td><span class="part">Old contents readable</span>; post-rotation copies are not. The lease service (§13) closes this.</td></tr>
+  <tr><td>Quantum adversary</td><td>Harvest now, decrypt later</td><td><span class="yes">Safe</span> (§9).</td></tr>
+</table>
+
+<h2 id="limits">12. Known limitations</h2>
+<ol>
+  <li><b>Code delivery trust.</b> As with any web crypto application, users trust the served JavaScript at unlock time. Subresource integrity doesn't help against the origin itself.</li>
+  <li><b>No revocation of old copies</b> without the lease service.</li>
+  <li><b>Rollback detection is per browser</b> and based on trust on first use: a browser that never saw a newer revision can't detect an older one.</li>
+  <li><b>Metadata</b>: key labels, key count and RP ID are plaintext.</li>
+  <li><b>No multi-device sync</b>; conflicts are avoided by single-writer habits, cross-tab locking and newest-copy selection for linked files.</li>
+  <li><b>JavaScript memory</b> can't be reliably zeroed. Plaintext lives in the JS heap while unlocked.</li>
+  <li><b>Clipboard clearing</b> is best effort; OS clipboard managers and history may retain values.</li>
+  <li><b>Browser support</b>: requires WebAuthn PRF. Verified on Chrome for macOS and on iOS Safari with NFC YubiKeys (Security Key series and 5 series); other platforms are pending.</li>
+</ol>
+
+<h2 id="lease">13. Planned: lease service (optional, for families and teams)</h2>
+<p><b>Goal:</b> revoke a removed key's access even to old copies, and let an administrator see and manage which keys may open a vault, without the server ever seeing vault contents.</p>
+<h3>Design</h3>
+<ul>
+  <li>Split V's unwrap key: each wrap entry becomes <code>age(V) → (PRF-derived key ⊕ S<sub>e</sub>)</code>, where S<sub>e</sub> is a per-epoch 256-bit server share. Implemented as two nested age layers (inner: a symmetric key derived from S<sub>e</sub>; outer: fido2prf), so no new primitives are needed.</li>
+  <li>The <b>lease server</b> (a Cloudflare Worker + D1, or the owner's own machine) stores, per vault, the allowed credential IDs and their public keys, the current epoch, and S<sub>e</sub>. It never receives V or vault data.</li>
+  <li><b>Lease request</b>: the client performs a normal WebAuthn assertion with a server-issued challenge. The server verifies the signature against the registered public key and its allowlist, then returns S<sub>e</sub> with an expiry (for example 7 days). The client may cache S<sub>e</sub> until the expiry, giving offline grace.</li>
+  <li><b>Revocation</b>: the owner removes a key on the server and the epoch advances (new S<sub>e+1</sub>). The next save by any allowed device re-wraps under S<sub>e+1</sub>. A revoked key can't obtain S<sub>e+1</sub>, and old copies need S<sub>e</sub>, which the server stops issuing at once. The removed key keeps access only to what it cached, until the lease expires.</li>
+  <li><b>Residual</b>: plaintext a removed party already viewed, or S<sub>e</sub> they deliberately exfiltrated before expiry, can't be clawed back. Secret rotation is still advised.</li>
+  <li><b>Availability</b>: if the server is unreachable beyond the grace period, unlock fails. The Emergency Kit bypasses the lease by design, giving the owner a way in.</li>
+  <li><b>Page change</b>: CSP <code>connect-src</code> must allow exactly the lease origin. The request carries only the credential ID and signed assertion.</li>
+</ul>
+
+<h2 id="supply">14. Supply chain and verification</h2>
+<ul>
+  <li><b>Pinned runtime dependency</b>: <code>age-encryption</code> 0.3.1, which pulls in <code>@noble/ciphers</code>, <code>@noble/curves</code>, <code>@noble/hashes</code>, <code>@noble/post-quantum</code> and <code>@scure/base</code>; versions are locked in <code>package-lock.json</code>.</li>
+  <li><b>Bundling</b>: esbuild bundles everything into one <code>app.js</code>, and <code>SHA256SUMS</code> is published with each deployment. Anyone can rebuild from the repository and compare: <code>curl -s https://hoard-vault.pages.dev/app.js | shasum -a 256</code>.</li>
+  <li><b>Deployment</b> is performed by the owner from a tested local build. The Cloudflare account is protected by a hardware security key.</li>
+</ul>
+
+<h2 id="tests">15. Testing</h2>
+<p>End-to-end tests drive real Chrome with CDP virtual CTAP2 authenticators (<code>hasPrf</code>, UV), served with the production CSP. They cover:</p>
+<ul>
+  <li>create</li>
+  <li>items of all kinds, with live TOTP</li>
+  <li>no plaintext in browser storage or exported files</li>
+  <li>HTML injection inert</li>
+  <li>backup and download</li>
+  <li>rollback warning</li>
+  <li>adding a key, then unlocking with it alone</li>
+  <li>key removal with master-key rotation</li>
+  <li>Emergency Kit: create, unlock, wrong code, typo detection</li>
+  <li>rotation with an existing kit</li>
+  <li>phone layout</li>
+</ul>
+<p>Unit tests cover the kit code format and checksum, CSV round-trips, and validation of hostile files.</p>
+
+<h2 id="audit">16. Auditor checklist</h2>
+<ul>
+  <li>Confirm the rotation path leaves no wrap of the old V in a post-rotation file.</li>
+  <li>Confirm the PRF evaluation always uses UV=required and the stored RP ID.</li>
+  <li>Review <code>parseFile</code> / <code>validateVault</code> for prototype pollution, oversized inputs and type confusion.</li>
+  <li>Review DOM construction for any path from vault data to HTML or URL sinks.</li>
+  <li>Confirm the effective CSP in production (response headers) matches §10.</li>
+  <li>Review kit code entropy, checksum and normalization, and the scrypt parameters for low-end phones.</li>
+  <li>Assess the code-delivery risk and whether a signed distribution should be the default for high-risk users.</li>
+</ul>
+
+<h2 id="refs">17. References</h2>
+<ul>
+  <li>age file format v1: <a href="https://age-encryption.org/v1">age-encryption.org/v1</a> and the C2SP specification <a href="https://github.com/C2SP/C2SP/blob/main/age.md">C2SP age</a></li>
+  <li>typage (age for TypeScript): <a href="https://github.com/FiloSottile/typage">github.com/FiloSottile/typage</a></li>
+  <li>NIST FIPS 203, ML-KEM: <a href="https://csrc.nist.gov/pubs/fips/203/final">csrc.nist.gov/pubs/fips/203/final</a></li>
+  <li>X-Wing hybrid KEM: <a href="https://datatracker.ietf.org/doc/draft-connolly-cfrg-xwing-kem/">draft-connolly-cfrg-xwing-kem</a></li>
+  <li>noble post-quantum: <a href="https://github.com/paulmillr/noble-post-quantum">github.com/paulmillr/noble-post-quantum</a></li>
+  <li>WebAuthn Level 3 (PRF extension): <a href="https://www.w3.org/TR/webauthn-3/">w3.org/TR/webauthn-3</a></li>
+  <li>FIDO CTAP 2.1 (hmac-secret): <a href="https://fidoalliance.org/specifications/">fidoalliance.org/specifications</a></li>
+  <li>scrypt, RFC 7914: <a href="https://www.rfc-editor.org/rfc/rfc7914">rfc-editor.org/rfc/rfc7914</a></li>
+  <li>TOTP, RFC 6238: <a href="https://www.rfc-editor.org/rfc/rfc6238">rfc-editor.org/rfc/rfc6238</a></li>
+  <li>NSA Commercial National Security Algorithm Suite 2.0 (CNSA 2.0), September 2022.</li>
+</ul>
+</main>
+<footer>Hoard · <a href="help.html">Plain-language guide</a> · <a href="https://github.com/hord-brayden/hoard">Source code</a> · Report security issues privately via the repository's security advisories.</footer>
+</body>
+</html>
