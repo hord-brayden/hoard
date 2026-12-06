@@ -1,0 +1,196 @@
+/* Hoard reference guides: one source for the web page and the printed PDF.
+   Visual system shared with "How YubiKeys Work" and "Quantum, PQC, and YubiKeys" (navy + accent), Hoard accent = crimson. */
+@font-face { font-family: "Fira Sans"; font-weight: 400; font-style: normal; font-display: swap; src: url(fonts/fira-sans-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Fira Sans"; font-weight: 400; font-style: italic; font-display: swap; src: url(fonts/fira-sans-latin-400-italic.woff2) format("woff2"); }
+@font-face { font-family: "Fira Sans"; font-weight: 600; font-style: normal; font-display: swap; src: url(fonts/fira-sans-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Fira Sans"; font-weight: 700; font-style: normal; font-display: swap; src: url(fonts/fira-sans-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Fira Sans"; font-weight: 800; font-style: normal; font-display: swap; src: url(fonts/fira-sans-latin-800-normal.woff2) format("woff2"); }
+@font-face { font-family: "Fira Sans Condensed"; font-weight: 600; font-display: swap; src: url(fonts/fira-sans-condensed-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Fira Sans Condensed"; font-weight: 700; font-display: swap; src: url(fonts/fira-sans-condensed-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Fira Sans Condensed"; font-weight: 800; font-display: swap; src: url(fonts/fira-sans-condensed-latin-800-normal.woff2) format("woff2"); }
+
+:root {
+  --navy: #13213d; --navy2: #2b3a58; --ink: #1c2333; --muted: #5b6478; --line: #dde1e8; --zebra: #f4f5f8;
+  --accent: #d62b36; --accent-dark: #9e1f28; --tint: #fcedee; --gray: #f2f4f7;
+  --ok: #1f7a46; --bad: #b3202b; --part: #b3202b;
+}
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font: 400 16px/1.6 "Fira Sans", system-ui, sans-serif; color: var(--ink); background: #fff; }
+a { color: var(--accent-dark); }
+code, .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .88em; background: var(--gray); padding: 1px 5px; border-radius: 4px; }
+b, strong { font-weight: 600; }
+h1, h2, h3, .cond { font-family: "Fira Sans Condensed", "Fira Sans", sans-serif; }
+
+/* ---------- screen chrome ---------- */
+.topnav { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 18px; padding: 10px 22px; background: var(--navy); border-bottom: 4px solid var(--accent); }
+.topnav a { color: #fff; text-decoration: none; font-weight: 600; font-size: 14px; }
+.topnav .brand { font: 800 18px "Fira Sans Condensed", sans-serif; display: flex; align-items: center; gap: 8px; }
+.topnav .brand img { width: 26px; height: 26px; border-radius: 6px; }
+.topnav .sp { flex: 1; }
+.topnav .dim { color: #c5cbd8; font-weight: 400; }
+.topnav .open { background: var(--accent); padding: 6px 14px; border-radius: 8px; }
+.doc { max-width: 860px; margin: 0 auto; padding: 0 28px 80px; }
+
+/* ---------- cover ---------- */
+.cover { position: relative; background: var(--navy); color: #fff; padding: 70px 56px 60px; margin: 0 -28px 40px; overflow: hidden; }
+.cover .kick { display: inline-block; border-top: 6px solid var(--accent); padding-top: 14px; font: 700 12px "Fira Sans", sans-serif; letter-spacing: .02em; text-transform: uppercase; }
+.cover h1 { font: 800 clamp(48px, 8vw, 68px)/1.02 "Fira Sans Condensed", sans-serif; margin: 120px 0 22px; letter-spacing: -.01em; max-width: 9em; }
+.cover .sub { font: 300 21px/1.4 "Fira Sans", sans-serif; color: #c9d0de; max-width: 30em; margin: 0 0 56px; font-weight: 400; }
+.cover .art { position: absolute; right: 40px; top: 30px; width: 300px; height: 300px; opacity: .95; }
+.contents h4 { font: 700 11px "Fira Sans", sans-serif; color: #ff7a82; text-transform: uppercase; letter-spacing: .03em; margin: 0 0 8px; padding-bottom: 8px; border-bottom: 1px solid #3b4a68; }
+.contents ol { list-style: none; padding: 0; margin: 0; columns: 1; }
+.contents li { display: flex; gap: 18px; padding: 4px 0; font-size: 15px; }
+.contents li span { color: #ff7a82; font-weight: 700; width: 22px; }
+.contents a { color: #fff; text-decoration: none; }
+.cover .date { margin-top: 48px; color: #8a96ae; font-size: 12px; }
+
+/* ---------- parts ---------- */
+.part { display: flex; align-items: flex-end; gap: 18px; margin: 64px 0 18px; }
+.part .num { flex: none; width: 70px; height: 70px; background: var(--navy); color: #fff; display: grid; place-items: center; font: 800 36px "Fira Sans Condensed", sans-serif; border-bottom: 5px solid var(--accent); border-radius: 2px 2px 0 0; }
+.part .lbl { font: 700 10.5px "Fira Sans", sans-serif; color: var(--part); text-transform: uppercase; letter-spacing: .03em; }
+.part h2 { margin: 2px 0 0; font: 800 31px/1.1 "Fira Sans Condensed", sans-serif; color: var(--navy); }
+h3 { font: 700 21px/1.25 "Fira Sans Condensed", sans-serif; color: var(--navy); margin: 30px 0 8px; }
+.eyebrow { font: 700 11px "Fira Sans", sans-serif; color: var(--part); text-transform: uppercase; letter-spacing: .03em; margin: 22px 0 6px; }
+p { margin: 8px 0 12px; }
+.lead { font-size: 17px; }
+
+/* ---------- callouts ---------- */
+.say { background: var(--tint); border-left: 5px solid var(--accent); border-radius: 0 4px 4px 0; padding: 14px 20px; margin: 10px 0 14px; font-size: 16.5px; }
+.say p { margin: 0 0 8px; } .say p:last-child { margin: 0; }
+.note { background: var(--gray); border-left: 5px solid var(--navy); padding: 14px 20px; margin: 18px 0; font-size: 14.5px; }
+.note h5, .say h5 { margin: 0 0 4px; font: 700 11px "Fira Sans", sans-serif; text-transform: uppercase; letter-spacing: .03em; color: var(--part); }
+.note p { margin: 4px 0; }
+.fig { font-style: italic; color: var(--muted); font-size: 13.5px; margin: 6px 0 18px; }
+
+/* ---------- lists ---------- */
+ul { padding-left: 22px; } li { margin: 5px 0; }
+ul li::marker { color: var(--accent); }
+ol.num { list-style: none; counter-reset: n; padding-left: 0; }
+ol.num > li { counter-increment: n; position: relative; padding-left: 28px; margin: 7px 0; }
+ol.num > li::before { content: counter(n); position: absolute; left: 0; top: 0; font-weight: 700; color: var(--part); }
+.check { list-style: none; padding-left: 0; }
+.check li { padding-left: 28px; position: relative; }
+.check li::before { content: ""; position: absolute; left: 2px; top: .3em; width: 13px; height: 13px; border: 2px solid var(--navy); border-radius: 3px; }
+
+/* ---------- tables ---------- */
+table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 13.5px; line-height: 1.45; }
+th { background: var(--navy); color: #fff; text-align: left; font-weight: 600; padding: 9px 10px; border-bottom: 3px solid var(--accent); vertical-align: bottom; }
+td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tbody tr:nth-child(even) td { background: var(--zebra); }
+td:first-child { font-weight: 600; color: var(--navy); }
+table.plain td:first-child { font-weight: 400; color: inherit; }
+.yes { color: var(--ok); font-weight: 700; } .no { color: var(--bad); font-weight: 700; } .part-yes { color: #a5620f; font-weight: 700; }
+.caps { font-weight: 700; letter-spacing: .02em; }
+
+/* ---------- diagrams ---------- */
+.flow { display: flex; align-items: center; gap: 0; margin: 18px 0 6px; }
+.box { flex: 1; background: var(--navy); color: #fff; border-radius: 6px; padding: 16px 10px; text-align: center; font-weight: 700; font-size: 15px; }
+.box small { display: block; color: #aab4c8; font-weight: 400; font-size: 12.5px; }
+.box.light { background: var(--gray); color: var(--navy); border: 1.5px solid var(--navy); } .box.light small { color: var(--muted); }
+.box.accent { background: var(--accent); } .box.accent small { color: #ffd9dc; }
+.arrow { flex: 0 0 auto; width: 120px; text-align: center; font-size: 11.5px; font-weight: 700; color: var(--navy); }
+.arrow svg { display: block; width: 100%; height: 14px; }
+.stack { display: grid; gap: 8px; margin: 16px 0; }
+.layer { display: grid; grid-template-columns: 150px 1fr; align-items: stretch; border-radius: 6px; overflow: hidden; border: 1.5px solid var(--navy); }
+.layer .k { background: var(--navy); color: #fff; font-weight: 700; padding: 10px 12px; font-size: 13.5px; display: flex; align-items: center; }
+.layer .v { padding: 10px 14px; font-size: 13.5px; background: #fff; }
+.layer.acc { border-color: var(--accent); } .layer.acc .k { background: var(--accent); }
+.down { text-align: center; color: var(--navy); font-weight: 700; font-size: 12px; line-height: 1; }
+
+.footer { margin-top: 60px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+.screen-only { }
+
+@media (max-width: 700px) {
+  .doc { padding: 0 16px 60px; } .cover { margin: 0 -16px 30px; padding: 40px 22px; } .cover .art { width: 150px; height: 150px; right: 10px; top: 10px; opacity: .5; } .cover h1 { margin-top: 70px; }
+  .topnav .dim { display: none; }
+  table { font-size: 12.5px; display: block; overflow-x: auto; }
+  .flow { flex-direction: column; gap: 6px; } .arrow { width: auto; transform: none; } .arrow svg { display: none; }
+  .layer { grid-template-columns: 1fr; }
+}
+
+/* ---------- print: Letter, running header bar + footer, full-bleed cover ---------- */
+@page {
+  size: Letter; margin: 0.95in 0.78in 0.75in;
+  @top-left-corner { content: ""; background: linear-gradient(#13213d 0 0.36in, #d62b36 0.36in 0.41in, transparent 0.41in); }
+  @top-left { content: "HOARD"; vertical-align: top; padding-top: 0.125in; font: 700 7.5pt "Fira Sans", sans-serif; color: #fff; letter-spacing: .02em; background: linear-gradient(#13213d 0 0.36in, #d62b36 0.36in 0.41in, transparent 0.41in); }
+  @top-center { content: ""; background: linear-gradient(#13213d 0 0.36in, #d62b36 0.36in 0.41in, transparent 0.41in); }
+  @top-right { content: ""; background: linear-gradient(#13213d 0 0.36in, #d62b36 0.36in 0.41in, transparent 0.41in); }
+  @top-right-corner { content: ""; background: linear-gradient(#13213d 0 0.36in, #d62b36 0.36in 0.41in, transparent 0.41in); }
+  @bottom-left { content: "Hoard"; vertical-align: top; padding-top: 7pt; font: 400 7.5pt "Fira Sans", sans-serif; color: #5b6478; border-top: 0.75pt solid #dde1e8; }
+  @bottom-right { content: counter(page); vertical-align: top; padding-top: 7pt; font: 700 8pt "Fira Sans", sans-serif; color: #13213d; border-top: 0.75pt solid #dde1e8; }
+}
+@page family { @top-left { content: "HOARD · THE FAMILY GUIDE"; } @bottom-left { content: "Hoard: The Family Guide"; } }
+@page tech { @top-left { content: "HOARD · SECURITY DESIGN"; } @bottom-left { content: "Hoard: Security Design"; } }
+@page cover {
+  margin: 0;
+  @top-left-corner { content: none; background: none; } @top-left { content: none; background: none; } @top-center { content: none; background: none; }
+  @top-right { content: none; background: none; } @top-right-corner { content: none; background: none; }
+  @bottom-left { content: none; border: 0; } @bottom-right { content: none; border: 0; }
+}
+@media print {
+  body { font-size: 10.4pt; line-height: 1.5; }
+  .topnav, .screen-only { display: none !important; }
+  .doc { max-width: none; padding: 0; }
+  body.family .doc { page: family; } body.tech .doc { page: tech; }
+  .cover { page: cover; height: 11in; margin: 0; padding: 1in 0.78in 0.7in; break-after: page; display: flex; flex-direction: column; }
+  .cover h1 { font-size: 46pt; margin: 2.75in 0 0.22in; }
+  .cover .sub { font-size: 14pt; margin-bottom: auto; }
+  .cover .art { right: 0.55in; top: 0; width: 3.6in; height: 3.6in; }
+  .contents li { font-size: 10.5pt; padding: 3pt 0; }
+  .cover .date { margin-top: 0.45in; font-size: 7.5pt; }
+  .part { margin: 0 0 12pt; break-before: page; break-after: avoid; }
+  .part .num { width: 0.72in; height: 0.72in; font-size: 26pt; }
+  .part h2 { font-size: 22pt; }
+  h3 { font-size: 13.5pt; margin: 18pt 0 5pt; break-after: avoid; }
+  .eyebrow { break-after: avoid; font-size: 7.5pt; }
+  .say { font-size: 10.6pt; padding: 10pt 14pt; break-inside: avoid; }
+  .note { font-size: 9.6pt; padding: 10pt 14pt; break-inside: avoid; }
+  table { font-size: 8.6pt; margin: 8pt 0 14pt; }
+  th { padding: 6pt 7pt; } td { padding: 5.5pt 7pt; }
+  tr, .layer, .flow { break-inside: avoid; }
+  thead { display: table-header-group; }
+  .box { font-size: 10pt; padding: 10pt 6pt; } .box small { font-size: 8pt; }
+  .arrow { width: 1.2in; font-size: 7.5pt; }
+  .layer .k, .layer .v { font-size: 9pt; padding: 7pt 9pt; }
+  .fig { font-size: 8.5pt; }
+  .footer { display: none; }
+  a { color: inherit; text-decoration: none; }
+  code { font-size: 8.6pt; }
+  .keep { break-inside: avoid; }
+  .pb { break-before: page; }
+}
+
+/* column widths (no inline styles: CSP) */
+th.w8, td.w8 { width: 8%; }
+th.w15, td.w15 { width: 15%; }
+th.w17, td.w17 { width: 17%; }
+th.w20, td.w20 { width: 20%; }
+th.w22, td.w22 { width: 22%; }
+th.w24, td.w24 { width: 24%; }
+th.w25, td.w25 { width: 25%; }
+th.w26, td.w26 { width: 26%; }
+th.w27, td.w27 { width: 27%; }
+th.w28, td.w28 { width: 28%; }
+th.w30, td.w30 { width: 30%; }
+th.w34, td.w34 { width: 34%; }
+th.w35, td.w35 { width: 35%; }
+th.w36, td.w36 { width: 36%; }
+th.w47, td.w47 { width: 47%; }
+td.reg { font-weight: 400 !important; color: inherit !important; }
+@media print {
+  #p1 .part, #t1 .part { break-before: auto; margin-top: 14pt; }
+  .note:first-of-type { margin-top: 0; }
+  td { padding: 4.5pt 7pt; } th { padding: 5.5pt 7pt; }
+  #p6 table { font-size: 8.3pt; }
+}
+/* cover polish: short kicker bar, contents anchored low */
+.cover .kick { border-top: 0; align-self: flex-start; }
+.cover .kick::before { content: ""; display: block; width: 50px; height: 6px; background: var(--accent); margin-bottom: 14px; }
+.cover .contents { margin-top: 36px; }
+@media print {
+  .cover .sub { margin-bottom: 0; }
+  .cover .contents { margin-top: auto; }
+  .cover h1 { margin-top: 2.6in; }
+}
+@media print { .cover h1 { margin-top: 2.05in; } .cover .contents { margin-top: 0.45in; } }

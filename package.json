@@ -9,13 +9,16 @@
     "build": "node scripts/build.mjs",
     "test": "node --test test/*.test.mjs",
     "e2e": "node scripts/build.mjs && node test/e2e.mjs",
-    "check": "npm test && npm run e2e"
+    "check": "npm test && npm run e2e",
+    "guides": "node scripts/guides.mjs"
   },
   "dependencies": {
     "@scure/base": "2.4.0",
     "age-encryption": "0.3.1"
   },
   "devDependencies": {
+    "@fontsource/fira-sans": "^5.3.1",
+    "@fontsource/fira-sans-condensed": "^5.3.1",
     "esbuild": "0.28.2",
     "playwright-core": "1.58.0"
   }
