@@ -7,7 +7,7 @@
   "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node --test test/*.test.mjs",
+    "test": "node --test test/*.test.mjs server/test/*.test.mjs",
     "e2e": "node scripts/build.mjs && node test/e2e.mjs",
     "check": "npm test && npm run e2e",
     "guides": "node scripts/guides.mjs"
