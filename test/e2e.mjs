@@ -6,12 +6,14 @@ import { readFileSync, existsSync } from "node:fs";
 import assert from "node:assert/strict";
 
 const SHOTS = process.argv[2];
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
-const csp = readFileSync("dist/_headers", "utf8").match(/Content-Security-Policy: (.*)/)[1];
+const TYPES = { ".woff2": "font/woff2", ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
+const headers = readFileSync("dist/_headers", "utf8");
+const csp = headers.match(/Content-Security-Policy: (.*)/)[1];
+const swCsp = headers.match(/\/sw\.js[\s\S]*?\n  Content-Security-Policy: (.*)/)[1];
 const server = createServer((req, res) => {
   const path = "dist" + (req.url === "/" ? "/index.html" : req.url.split("?")[0]);
   if (!existsSync(path) || path.includes("..")) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { "content-type": TYPES[path.slice(path.lastIndexOf("."))] || "application/octet-stream", "content-security-policy": csp });
+  res.writeHead(200, { "content-type": TYPES[path.slice(path.lastIndexOf("."))] || "application/octet-stream", "content-security-policy": path.endsWith("/sw.js") ? swCsp : csp });
   res.end(readFileSync(path));
 }).listen(0);
 const URL_ = `http://localhost:${server.address().port}/`;
@@ -73,6 +75,7 @@ await page.locator(".listpane .item", { hasText: "Test bank" }).click();
 await shot("2-vault-desktop");
 noPlain(await stored(), "browser copy");
 step("login (live 2FA) + API key + note; auto-saved encrypted; filter + search; injected HTML inert");
+await page.locator(".protect", { hasText: "0 of 3 done" }).waitFor();
 
 // Emergency Kit: create
 await nav("Keys & Emergency Kit");
@@ -91,6 +94,7 @@ let f = JSON.parse(await stored());
 assert.ok(f.recovery?.wrapped, "file has a kit entry");
 assert.ok(!(await stored()).includes(code), "code never stored");
 step("Emergency Kit made; retype check enforced; code not stored anywhere");
+await nav("All items"); await page.locator(".protect", { hasText: "1 of 3 done" }).waitFor();
 
 // Emergency Kit: unlock (typo, wrong code, right code)
 await lockBtn();
@@ -122,6 +126,9 @@ await page.getByText("Unlock my vault").click();
 await page.getByText("🔑 Blue key").click();
 await page.locator("body > :not(#log)").getByText(/This is an older copy/).first().waitFor();
 await page.getByText("It's fine, use this copy").click();
+await page.locator(".protect", { hasText: "2 of 3 done" }).waitFor();
+await nav("Backup & file");
+await page.locator(".ok", { hasText: /Backed up today/ }).waitFor(); // restored copy == the backup
 step("backup downloads without plaintext; older copy detected");
 
 // Add a backup key
@@ -139,7 +146,8 @@ const wrappedBefore = f.keys[1].wrapped, kitBefore = f.recovery.wrapped;
 await lockBtn();
 await page.getByText("🔑 Black 5C").click();
 await page.locator(".listpane .item", { hasText: "Stripe key" }).waitFor();
-step("backup key added; unlocks alone");
+await page.locator(".protect").waitFor({ state: "detached" });
+step("backup key added; unlocks alone; protection checklist tracks keys, kit and backups across reloads");
 
 // Remove the first key, keeping the same Emergency Kit (rotation)
 await nav("Keys & Emergency Kit");
@@ -211,10 +219,22 @@ await page.locator(".listpane .item").first().waitFor();
 step("phone layout: list → detail → back");
 
 // Help pages load under the same CSP
-for (const p of ["help.html", "security.html"]) { const r = await page.goto(URL_ + p); assert.equal(r.status(), 200); await page.locator("h1").first().waitFor(); }
+for (const p of ["help.html", "security.html", "keys.html"]) { const r = await page.goto(URL_ + p); assert.equal(r.status(), 200); await page.locator("h1").first().waitFor(); }
 await page.setViewportSize({ width: 1280, height: 800 });
 await page.goto(URL_ + "help.html"); await shot("6-help");
 step("help and security guides load");
+
+// Offline: the service worker's copy opens Hoard with no network; online it stays out of the way.
+await page.goto(URL_);
+await page.evaluate(() => navigator.serviceWorker.ready);
+await page.waitForFunction(async () => { for (const k of await caches.keys()) { const c = await caches.open(k); if (await c.match(location.origin + "/app.js")) return true; } return false; });
+await ctx.setOffline(true);
+const off = await ctx.newPage();
+await off.goto(URL_);
+await off.getByText("Unlock my vault").waitFor();
+await off.close();
+await ctx.setOffline(false);
+step("offline: Hoard opens from its own cached files with the network off");
 
 const unexpected = errors.filter((e) => !/NotAllowedError|credential|favicon/i.test(e));
 assert.deepEqual(unexpected, [], "no unexpected page errors");

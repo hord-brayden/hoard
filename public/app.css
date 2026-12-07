@@ -183,3 +183,8 @@ input.mono { font-family: ui-monospace, Menlo, monospace; letter-spacing: .06em;
   #printkit .kit-line { border-bottom: 1pt solid #999; height: 22pt; }
   #printkit .kit-foot { margin-top: 20pt; color: #666; font-size: 9pt; }
 }
+/* "Finish protecting your vault" checklist, top of the item list */
+.protect { margin: 0 12px 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid #e2b04a55; background: #e2b04a14; font-size: 14px; }
+.protect ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 2px; }
+.protect li.ok { color: var(--muted); }
+.protect .link { padding: 2px 0; text-align: left; }

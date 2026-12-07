@@ -1,10 +1,10 @@
 {
   "name": "hoard",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A password vault encrypted on your device with post-quantum age encryption, unlocked by your YubiKey.",
   "private": true,
   "type": "module",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test test/*.test.mjs",

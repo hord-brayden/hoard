@@ -1,21 +1,51 @@
-MIT License
+Hoard Source-Available License (Permission Required), version 1.0
 
-Copyright (c) 2026 Brayden Hord
+Copyright (c) 2026 Brayden Hord. All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This software, its source code, documentation, guides, artwork and file formats as published in this
+repository (together, "Hoard") are made visible so that anyone can inspect and audit them. Visibility is not
+permission. Hoard is NOT open-source software.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. What you may do without asking
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+   a. Read and review Hoard, including for security research, and report problems as described in SECURITY.md.
+   b. Use the official hosted Hoard at https://hoard-vault.pages.dev for your own personal, non-commercial use.
+   c. Build an unmodified copy only to check that it matches the official deployment (for example by comparing
+      SHA256SUMS), and run an unmodified copy on your own devices only to open, recover or export your own data.
+
+2. Your data is always yours
+
+   Nothing in this license limits your right to open, decrypt, recover, export or delete your own vault files
+   by any means, including with the open-source age tool as described in the guides.
+
+3. Everything else needs written permission first
+
+   You must get prior written permission from the copyright holder before you do any of the following with
+   Hoard or any part of it: copy it (beyond 1c), modify it, make derivative works, redistribute it, host it or
+   otherwise make it available to anyone else, sublicense it, sell it, include it in a product or service
+   (commercial or not), or use it to train or evaluate machine-learning models.
+
+   To ask, open an issue at https://github.com/hord-brayden/hoard with what you want to do. Permission exists
+   only if it is given in writing by the copyright holder; silence is not permission.
+
+4. Third-party components
+
+   Hoard includes third-party software and fonts that remain under their own licenses, listed in
+   THIRD_PARTY_NOTICES. This license does not restrict your rights under those licenses to those components.
+
+5. Termination
+
+   Any use outside this license ends every permission it grants to you, automatically and immediately.
+
+6. No warranty and no liability
+
+   HOARD IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE COPYRIGHT HOLDER
+   BE LIABLE FOR ANY CLAIM, DAMAGES (INCLUDING LOSS OF DATA OR ACCESS) OR OTHER LIABILITY, WHETHER IN CONTRACT,
+   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH HOARD OR ITS USE. You are responsible for
+   keeping backups of your vault, a second key and your Emergency Kit.
+
+7. Hosting platform terms
+
+   If you view this repository on GitHub, GitHub's Terms of Service give GitHub users certain rights to view
+   and fork public repositories on GitHub. This license grants nothing beyond what those terms require.

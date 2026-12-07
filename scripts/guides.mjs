@@ -16,7 +16,7 @@ const browser = await chromium.launch({ channel: "chrome", headless: true });
 const page = await browser.newPage();
 const problems = [];
 page.on("console", (m) => { if (m.type() === "error") problems.push(m.text()); });
-for (const [src, out] of [["help.html", "hoard-family-guide.pdf"], ["security.html", "hoard-security-design.pdf"]]) {
+for (const [src, out] of [["help.html", "hoard-family-guide.pdf"], ["security.html", "hoard-security-design.pdf"], ["keys.html", "hoard-keys-everywhere.pdf"]]) {
   await page.goto(base + src, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
   await page.pdf({ path: "public/" + out, preferCSSPageSize: true, printBackground: true, tagged: true, outline: true });

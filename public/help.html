@@ -12,7 +12,7 @@
 <body class="family">
 <nav class="topnav" aria-label="Site">
   <a class="brand" href="./"><img src="icon.svg" alt="">Hoard</a>
-  <a href="help.html">Family Guide</a><a class="dim" href="security.html">Security Design</a>
+  <a href="help.html">Family Guide</a><a class="dim" href="keys.html">Your Keys, Everywhere</a><a class="dim" href="security.html">Security Design</a>
   <span class="sp"></span>
   <a class="dim" href="hoard-family-guide.pdf">PDF</a>
   <a class="open" href="./">Open Hoard</a>
@@ -47,13 +47,13 @@
       <li><span>10</span><a href="#p10">Glossary</a></li>
     </ol>
   </nav>
-  <p class="date">December 2026 · Hoard 1.0 · hoard-vault.pages.dev</p>
+  <p class="date">December 2026 · Hoard 1.1 · hoard-vault.pages.dev</p>
 </header>
 
 <div class="note">
   <h5>How to use this guide</h5>
-  <p>Part 1 is written to be read aloud to someone with no technical background. Parts 2 to 4 are the hands-on manual. Parts 5 to 9 explain the why, what can go wrong, and how to help someone else. Each part stands alone. A technical companion, <i>Hoard: Security Design</i>, covers the same system for engineers and auditors.</p>
-  <p><b>Accuracy note:</b> written in December 2026 for Hoard 1.0. Browser and YubiKey behavior changes over time. Hoard has been tested with YubiKeys in Chrome on a Mac and in Safari on an iPhone (tapping the key over NFC). Other combinations are expected to work and are still being confirmed.</p>
+  <p>Part 1 is written to be read aloud to someone with no technical background. Parts 2 to 4 are the hands-on manual. Parts 5 to 9 explain the why, what can go wrong, and how to help someone else. Each part stands alone. A companion, <i>Your Keys, Everywhere</i>, shows how to use the same keys to protect email, Apple, Google and Microsoft accounts. A technical companion, <i>Hoard: Security Design</i>, covers Hoard for engineers and auditors.</p>
+  <p><b>Accuracy note:</b> written in December 2026 for Hoard 1.1. Browser and YubiKey behavior changes over time. Hoard has been tested with YubiKeys in Chrome on a Mac and in Safari on an iPhone (tapping the key over NFC). Other combinations are expected to work and are still being confirmed.</p>
 </div>
 
 <!-- =============================== PART 1 =============================== -->
@@ -203,6 +203,22 @@
   </tbody>
 </table>
 
+<h3>The "Finish protecting your vault" checklist</h3>
+<p>Until three things are done, a short checklist sits above the list of items. Each line is a button that goes to the right place:</p>
+<table>
+  <thead><tr><th class="w30">Step</th><th>Why it matters</th></tr></thead>
+  <tbody>
+    <tr><td>Add a backup key</td><td>A single key is a single point of failure. Lost, broken, or left at work, and the vault waits until it comes back.</td></tr>
+    <tr><td>Make your Emergency Kit</td><td>The way back in if every key is gone.</td></tr>
+    <tr><td>Save a backup file</td><td>Until then, the vault lives only inside one browser on one device. Clearing the browser, a lost phone, or a dead laptop would take it with them.</td></tr>
+  </tbody>
+</table>
+<p>After that, Hoard stays quiet unless the newest backup file is a week old and missing changes. Then it offers <b>Download a fresh copy</b>. With a linked file (Chrome or Edge on a computer), every change already goes into the file, so there is nothing to remember.</p>
+
+<h3>Where the vault lives, and why the file is the copy that counts</h3>
+<p>Hoard keeps a copy inside the browser so that opening it is one tap. Browsers are allowed to clean out website data, though. Safari, for example, can delete a website's stored data after seven days of using Safari without visiting that site. Sites added to the Home Screen are exempt from that rule. So the <code>.hoard</code> file, kept in iCloud Drive or Google Drive and on a USB stick, is the real copy. The browser's copy is a convenience.</p>
+<div class="note"><h5>Two places that won't fail together</h5><p>Keep the newest vault file in at least two places: for example iCloud Drive <i>and</i> a USB stick in the drawer with the backup key. The file is useless without a key or the Emergency Kit, so cloud storage is fine. Delete old copies: one saved before a key was removed can still be opened by that key.</p></div>
+
 <h3>Using more than one device</h3>
 <table>
   <thead><tr><th>Device</th><th>How to open the vault there</th></tr></thead>
@@ -214,8 +230,17 @@
 </table>
 <div class="note"><h5>Devices do not sync by themselves</h5><p>A change made on a laptop does not appear on a phone until the newest file is opened there. The simplest habit: make changes on one main computer with a linked file in iCloud Drive or Google Drive, and refresh the phone from that file now and then. If an older copy is opened, Hoard warns about it.</p></div>
 
-<h3>Adding Hoard to the home screen</h3>
-<p>On iPhone or iPad: open Hoard in Safari, tap the Share button, then <b>Add to Home Screen</b>. On Android or a desktop with Chrome: open the browser menu and choose <b>Install</b> or <b>Add to home screen</b>. Hoard then opens like an app.</p>
+<h3>Installing Hoard as an app (and using it offline)</h3>
+<p>Hoard can be installed with its own icon, and once it has been opened online it also opens with no internet connection. It is the same Hoard with the same security, and it still sends nothing anywhere.</p>
+<table>
+  <thead><tr><th class="w30">Device</th><th>How</th></tr></thead>
+  <tbody>
+    <tr><td>iPhone or iPad</td><td>Open Hoard in Safari, tap the Share button, then <b>Add to Home Screen</b>.</td></tr>
+    <tr><td>Mac (macOS Sonoma 14 or later)</td><td>Open Hoard in Safari, then <b>File → Add to Dock</b>.</td></tr>
+    <tr><td>Chrome or Edge on a computer</td><td>Click the install icon at the right end of the address bar, or use <b>Settings → Install Hoard</b> inside Hoard.</td></tr>
+  </tbody>
+</table>
+<div class="note"><h5>The installed app keeps its own copy</h5><p>On iPhone, iPad, and Mac, an installed web app has its own storage, separate from Safari. The first time, choose <b>Open a .hoard file</b> inside the app and pick the vault file. On iPhone and iPad, try unlocking with the key inside the app before relying on it. Apple has not published whether security keys work in Home Screen apps on every iOS version. Safari itself works.</p></div>
 
 <h3>Keyboard shortcuts on a computer</h3>
 <table class="plain"><tbody>
@@ -280,6 +305,10 @@
   <li>Type the code. Capital letters and dashes do not matter, and Hoard spots typing mistakes at once. Opening takes a few seconds on purpose: it makes guessing codes impossibly slow.</li>
   <li>Hoard goes straight to <i>Keys</i>. Add a new key. Then press <b>Make a new Emergency Kit</b> and shred the old sheet, since the old code has now been typed into a device.</li>
 </ol>
+<h3>Plan Z: if Hoard itself disappears</h3>
+<p>Hoard is built from a free, open, widely used encryption tool called <b>age</b>. That means a vault never depends on the Hoard website, its author, or anyone else staying around. With the vault file and the Emergency Kit code, a technical friend can open the vault on a computer using age alone (version 1.3 or later), following "Exit path" in <i>Hoard: Security Design</i> or the <code>recover-with-age.sh</code> script in the Hoard source code. The age tool needs the code typed exactly as printed: capital letters, with the dashes.</p>
+<div class="say"><p>"Even if the Hoard website vanished tomorrow, your passwords wouldn't. The file and your Emergency Kit open with a free tool anyone can download."</p></div>
+
 <h3>Keeping the Kit current</h3>
 <p>When a key is removed or the Kit is replaced, Hoard asks for the current code (to keep using the same sheet) or makes a new one. A replaced Kit stops working for copies saved afterwards. Shred old sheets.</p>
 </section>
@@ -394,6 +423,8 @@
     <tr><td>Someone may have seen the Kit code</td><td>Open Hoard with a key. Choose <b>Make a new Emergency Kit</b>. Shred the old sheet.</td><td>The old code stops opening anything saved afterwards.</td></tr>
     <tr><td>Computer died, or a new phone</td><td>On the new device, open Hoard, choose <b>Open a .hoard file</b>, pick the newest backup, and use a key.</td><td>Keys work on any device. The file is the vault.</td></tr>
     <tr><td>Browser data was cleared</td><td>Choose <b>Open a .hoard file</b> and pick the backup.</td><td>The browser copy is gone. The file is not.</td></tr>
+    <tr><td>The Hoard website is gone</td><td>Use Plan Z (Part 4): the vault file, the Emergency Kit, and the free age tool.</td><td>Every layer of Hoard is standard age encryption.</td></tr>
+    <tr><td>The installed app shows no vault</td><td>Choose <b>Open a .hoard file</b> inside the app.</td><td>Installed apps keep their own storage, separate from the browser.</td></tr>
     <tr><td>Getting help from someone</td><td>Open <i>Step log</i> at the bottom of the Hoard page and share a screenshot.</td><td>It records what happened and contains no secrets.</td></tr>
   </tbody>
 </table>

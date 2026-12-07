@@ -16,9 +16,14 @@ import { generatePassword, strengthBits, csvToLogins, itemsToCSV, hostOf } from 
 import { parseTotp, totpAt } from "./totp.js";
 import { FORMAT, MAX_FILE, KINDS, ITEM_FIELDS, parseFile, validateVault } from "./format.js";
 
-const STORE_KEY = "hoard:file", SEEN_KEY = "hoard:seen", SETTINGS_KEY = "hoard:settings";
+const STORE_KEY = "hoard:file", SEEN_KEY = "hoard:seen", SETTINGS_KEY = "hoard:settings", BACKUPS_KEY = "hoard:backups";
 const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const CAN_LINK_FILE = typeof window.showSaveFilePicker === "function";
+const INSTALLED = window.matchMedia?.("(display-mode: standalone)").matches || navigator.standalone === true;
+let installPrompt = null; // Chrome/Edge: the browser's own "Install app" prompt, offered from Settings
+// iPhone/iPad notes (wording checked against WebKit's published storage policy; see help.html "Where your vault lives").
+const iosStorageNote = () => IS_IOS && !INSTALLED && h("p", { class: "fine" }, "iPhone/iPad: Safari can clear a website's saved data when you haven't used the site for a while. Your .hoard file is the copy that counts, so keep it in iCloud Drive (Files app). Installing Hoard on your Home Screen (Settings) also helps.");
+const iosInstallNote = () => IS_IOS && h("p", { class: "fine" }, "On iPhone/iPad, the Home Screen app keeps its own storage, separate from Safari: open your .hoard file in it once.");
 const SITE = location.origin;
 
 // ---------- settings (not secret; kept per browser) ----------
@@ -30,7 +35,7 @@ let file = null, fileName = "vault.hoard";
 let fileHandle = null, fileWritable = false;   // linked file (Chrome/Edge desktop): saves go straight into it
 let identity = null, recipient = null;
 let vault = null;                              // decrypted { name, id, revision, items }
-let backupStale = false, olderCopyWarning = null, openedWithKit = false;
+let olderCopyWarning = null, openedWithKit = false, fileSource = "browser"; // fileSource: browser | picked | linked
 let flow = null;                               // create / add-key / remove-key / kit ceremonies in progress
 let ui = { cat: "all", sel: null, mode: "list", query: "", editing: null };
 let lastActive = Date.now(), saveStatus = "", writingStore = false;
@@ -100,6 +105,17 @@ const keyRecipient = (cred) => new age.webauthn.WebAuthnRecipient({ identity: cr
 const keyIdentity = (cred) => new age.webauthn.WebAuthnIdentity({ identity: cred });
 const fileText = () => JSON.stringify(file, null, 1);
 
+// ---------- backup records: when this vault was last saved somewhere other than this browser ----------
+function backups() { try { return JSON.parse(localStorage.getItem(BACKUPS_KEY) || "{}"); } catch { return {}; } }
+function noteBackup(how) {
+  const b = backups(); b[vault.id] = { rev: vault.revision, at: Date.now(), how };
+  try { localStorage.setItem(BACKUPS_KEY, JSON.stringify(b)); } catch {}
+}
+const lastBackup = () => (vault ? backups()[vault.id] || null : null);
+const backupBehind = () => { const b = lastBackup(); return !b || b.rev < vault.revision; };
+const daysAgo = (t) => Math.floor((Date.now() - t) / 86400000);
+const whenText = (t) => { const d = daysAgo(t); return d <= 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`; };
+
 // ---------- rollback memory ----------
 function seen() { try { return JSON.parse(localStorage.getItem(SEEN_KEY) || "{}"); } catch { return {}; } }
 function markSeen(v) { const s = seen(); if (!(s[v.id] >= v.revision)) { s[v.id] = v.revision; try { localStorage.setItem(SEEN_KEY, JSON.stringify(s)); } catch {} } }
@@ -130,10 +146,9 @@ async function persist() {
   writingStore = false;
   markSeen(vault);
   if (fileHandle && fileWritable) {
-    try { const w = await fileHandle.createWritable(); await w.write(text); await w.close(); backupStale = false; saveStatus = `Saved to ${fileName}`; return; }
+    try { const w = await fileHandle.createWritable(); await w.write(text); await w.close(); noteBackup("linked file"); saveStatus = `Saved to ${fileName}`; return; }
     catch (e) { fileWritable = false; log("Writing the linked file failed: " + errText(e)); }
   }
-  backupStale = true;
   saveStatus = "Saved on this device";
 }
 let saving = Promise.resolve();
@@ -150,7 +165,11 @@ function downloadBlob(text, name, type = "application/octet-stream") {
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
-function download() { downloadBlob(fileText(), fileName); backupStale = false; log("Downloaded " + fileName); toast(`Downloaded ${fileName}. Keep the newest copy; delete older ones.`); draw(); }
+async function download() {
+  await saving; // never download a copy that's missing the save in progress
+  downloadBlob(fileText(), fileName); noteBackup("download"); log("Downloaded " + fileName);
+  toast(`Downloaded ${fileName}. Move it to iCloud Drive, Google Drive or a USB stick, and delete older copies.`); draw();
+}
 async function linkFile() {
   try {
     const hd = await window.showSaveFilePicker({ suggestedName: fileName, types: [{ description: "Hoard vault", accept: { "application/octet-stream": [".hoard"] } }] });
@@ -168,8 +187,9 @@ async function openSaved() {
   // Prefer whichever copy is newer: this browser's, or the linked file (it may have changed on another device).
   const local = remembered(), linked = await readLinked();
   let pickText = local, name = fileName;
-  if (linked) { try { const a = parseFile(linked), b = local ? parseFile(local) : null; if (!b || a.rev >= b.rev) { pickText = linked; name = fileHandle.name; } } catch (e) { log("Linked file unreadable: " + errText(e)); } }
-  if (pickText) loadText(pickText, name);
+  let source = "browser";
+  if (linked) { try { const a = parseFile(linked), b = local ? parseFile(local) : null; if (!b || a.rev >= b.rev) { pickText = linked; name = fileHandle.name; source = "linked"; } } catch (e) { log("Linked file unreadable: " + errText(e)); } }
+  if (pickText) loadText(pickText, name, source);
 }
 async function pickFile() {
   if (window.showOpenFilePicker) {
@@ -177,7 +197,7 @@ async function pickFile() {
       const [hd] = await window.showOpenFilePicker({ types: [{ description: "Hoard vault", accept: { "application/octet-stream": [".hoard"] } }] });
       const f = await hd.getFile();
       fileHandle = hd; fileWritable = false; await saveHandle(hd);
-      return loadText(await f.text(), f.name);
+      return loadText(await f.text(), f.name, "picked");
     } catch (e) { if (e.name === "AbortError") return; log("File picker: " + errText(e)); }
   }
   // No "accept" filter: iPhone/iPad grey out files whose extension (.hoard) they don't know. The input must be in the page.
@@ -186,15 +206,15 @@ async function pickFile() {
   input.addEventListener("change", async () => {
     const f = input.files[0];
     log(f ? `Picked "${f.name}" (${f.size} bytes)` : "No file picked");
-    if (f) { fileHandle = null; try { loadText(await f.text(), f.name); } catch (e) { toast(errText(e), true); } }
+    if (f) { fileHandle = null; try { loadText(await f.text(), f.name, "picked"); } catch (e) { toast(errText(e), true); } }
     input.remove();
   });
   document.body.append(input);
   input.click();
 }
-function loadText(text, name) {
+function loadText(text, name, source = "browser") {
   try { file = parseFile(text); } catch (e) { return toast(errText(e), true); }
-  fileName = name || "vault.hoard";
+  fileName = name || "vault.hoard"; fileSource = source;
   log(`Opened ${fileName} (${plural(file.keys.length, "key")}, save #${file.rev}${file.recovery ? ", Emergency Kit" : ""})`);
   draw();
 }
@@ -220,7 +240,10 @@ async function finishOpen(id, how) {
   identity = id; recipient = await age.identityToRecipient(id); vault = v;
   if (!olderCopyWarning) markSeen(v);
   ui = { cat: "all", sel: null, mode: openedWithKit ? "keys" : "list", query: "", editing: null };
-  lastActive = Date.now(); saveStatus = ""; backupStale = false;
+  lastActive = Date.now(); saveStatus = "";
+  // A file opened from disk is itself a backup of exactly this save.
+  if (fileSource !== "browser" && v.revision === file.rev && (lastBackup()?.rev ?? -1) < v.revision) noteBackup(fileSource === "linked" ? "linked file" : "opened file");
+  askPersistentStorage();
   if (fileHandle) { try { fileWritable = (await fileHandle.queryPermission({ mode: "readwrite" })) === "granted"; } catch { fileWritable = false; } }
   log(`Unlocked with ${how} (${plural(v.items.length, "item")})`);
 }
@@ -248,7 +271,7 @@ function lock(reason) {
 
 // ---------- shared pieces ----------
 function brand() { return h("a", { class: "brand", href: "./", "aria-label": "Hoard home" }, h("img", { src: "icon.svg", alt: "", class: "logo" }), h("span", {}, "Hoard")); }
-function helpLinks() { return h("p", { class: "fine links" }, h("a", { href: "help.html" }, "How Hoard works"), " · ", h("a", { href: "security.html" }, "Security details")); }
+function helpLinks() { return h("p", { class: "fine links" }, h("a", { href: "help.html" }, "How Hoard works"), " · ", h("a", { href: "keys.html" }, "Your keys, everywhere"), " · ", h("a", { href: "security.html" }, "Security details")); }
 
 function kindPicker(onPick, cta = "Step 1: set up the key") {
   let kind = "security-key";
@@ -289,7 +312,8 @@ function printKit(code) {
     h("ul", {},
       h("li", {}, "Anyone with this code and your vault file can open your vault. Never photograph it, email it, or store it on a computer or phone."),
       h("li", {}, "Do not write your key's PIN on this sheet."),
-      h("li", {}, "If you make a new Emergency Kit, this one stops working for copies saved afterwards. Shred it.")),
+      h("li", {}, "If you make a new Emergency Kit, this one stops working for copies saved afterwards. Shred it."),
+      h("li", {}, "Even if the Hoard website ever disappears, this code and your vault file open with the free, open-source “age” tool. Instructions: “Plan Z” in the Hoard Family Guide, and github.com/hord-brayden/hoard.")),
     h("p", { class: "kit-foot" }, "Hoard: post-quantum encrypted, unlocked by your key. help: " + SITE + "/help.html"));
   document.body.append(kit);
   window.print();
@@ -354,7 +378,8 @@ function screenCreate() {
         identity = flow.id.identity; recipient = flow.id.recipient;
         vault = { name: "My vault", id: crypto.randomUUID(), revision: 0, items: [] };
         file = { hoard: FORMAT, rev: 0, keys: [k], data: "" };
-        fileName = "vault.hoard"; fileHandle = null; fileWritable = false; flow = null; openedWithKit = false;
+        fileName = "vault.hoard"; fileHandle = null; fileWritable = false; flow = null; openedWithKit = false; fileSource = "browser";
+        askPersistentStorage();
         ui = { cat: "all", sel: null, mode: "keys", query: "", editing: null };
         await commit(() => {});
         toast("Vault created. Next: add a backup key and make your Emergency Kit.");
@@ -433,9 +458,29 @@ function sidebar() {
     h("div", { class: "side-bottom" },
       tool("health", "Password check", "🩺", hl.issues ? h("span", { class: "count warnc" }, hl.issues) : null),
       tool("keys", "Keys & Emergency Kit", "🗝", (file.keys.length < 2 || !file.recovery) ? h("span", { class: "dot", title: "Add a backup key / Emergency Kit" }) : h("span", { class: "count" }, file.keys.length)),
-      tool("backup", "Backup & file", "💾", backupStale ? h("span", { class: "dot", title: "Backup file is out of date" }) : null),
+      tool("backup", "Backup & file", "💾", backupBehind() ? h("span", { class: "dot", title: "Your backup file is missing recent changes" }) : null),
       tool("import", "Import & export", "⇅"),
       tool("settings", "Settings", "⚙︎")));
+}
+
+// "Finish protecting your vault": the three things that stop a lost key or a cleared browser from losing everything.
+function protectCard() {
+  const b = lastBackup(), linkedOk = fileHandle && fileWritable;
+  const steps = [
+    [file.keys.length >= 2, "Add a backup key", "keys"],
+    [!!file.recovery, "Make your Emergency Kit", "keys"],
+    [!!b || linkedOk, "Save a backup file", "backup"]];
+  const done = steps.filter((x) => x[0]).length;
+  if (done < steps.length) {
+    return h("div", { class: "protect" }, h("b", {}, `Finish protecting your vault: ${done} of ${steps.length} done`),
+      h("ul", {}, steps.map(([ok, label, mode]) => h("li", { class: ok ? "ok" : "" }, ok ? "✓ " + label
+        : h("button", { class: "link", onClick: () => { ui.mode = mode; ui.sel = null; flow = null; draw(); } }, "○ " + label)))));
+  }
+  if (!linkedOk && backupBehind() && daysAgo(b.at) >= 7) {
+    return h("div", { class: "protect" }, h("b", {}, `Your backup file is from ${whenText(b.at)}`), " and is missing your recent changes. ",
+      h("button", { class: "link", onClick: download }, "Download a fresh copy"));
+  }
+  return null;
 }
 
 function listPane() {
@@ -445,6 +490,7 @@ function listPane() {
   add.addEventListener("change", () => { const k = add.value; if (k) newItem(k); });
   return h("section", { class: "listpane", "aria-label": "Items" },
     h("div", { class: "listhead" }, h("b", {}, ui.cat === "all" ? "All items" : KINDS[ui.cat].plural), add),
+    protectCard(),
     items.length ? h("ul", { class: "list" }, items.map((i) => h("li", {}, h("button", { class: "item" + (ui.sel === i.id ? " on" : ""), onClick: () => { ui.sel = i.id; ui.mode = "view"; draw(); } },
       avatar(i.title), h("span", { class: "grow" }, h("b", {}, i.title || "(untitled)"), h("span", { class: "muted" }, subtitle(i)))))))
       : h("div", { class: "empty" }, h("p", { class: "muted" }, vault.items.length ? "Nothing matches." : "Your vault is empty."),
@@ -655,14 +701,20 @@ async function finishRemoval(recovery) {
 }
 
 function backupView() {
+  const b = lastBackup(), linkedOk = fileHandle && fileWritable;
   return [h("h1", {}, "Backup & file"),
     h("p", {}, "Your vault saves automatically, encrypted, in this browser. The ", h("b", {}, ".hoard file"), " is the same encrypted vault as a file: your backup, and how you open it on another device. It's useless without one of your keys (or your Emergency Kit), so iCloud Drive, Google Drive, email or a USB stick are all fine."),
-    backupStale ? h("p", { class: "warn" }, "Your .hoard file is older than what's in this browser.") : fileHandle && fileWritable ? h("p", { class: "ok" }, `✓ Changes save straight into ${fileName}.`) : null,
+    linkedOk ? h("p", { class: "ok" }, `✓ Every change saves straight into ${fileName}.`)
+      : !b ? h("p", { class: "warn" }, h("b", {}, "No backup yet. "), "Right now this vault lives only in this browser. If the browser's data is cleared or this device is lost, it's gone. Save a backup file now.")
+      : backupBehind() ? h("p", { class: "warn" }, `Your newest backup is from ${whenText(b.at)} (save #${b.rev}); this vault is at save #${vault.revision}. Save a fresh copy.`)
+      : h("p", { class: "ok" }, `✓ Backed up ${whenText(b.at)}, including every change.`),
+    iosStorageNote(),
     CAN_LINK_FILE && fileHandle && !fileWritable && h("button", { class: "primary", onClick: reconnectFile }, `Keep ${fileName} up to date`),
     CAN_LINK_FILE && h("div", { class: "explain" }, h("p", {}, h("b", {}, "Best: link a file. "), "Pick a place once (for example iCloud Drive or Google Drive) and every change saves into that file automatically."),
       h("button", { onClick: linkFile }, fileHandle ? "Link a different file…" : "Link a file…")),
-    h("div", { class: "explain" }, h("p", {}, h("b", {}, "Or download a copy "), "whenever you've made changes. Keep the newest one and delete older copies."),
+    h("div", { class: "explain" }, h("p", {}, h("b", {}, CAN_LINK_FILE ? "Or download a copy " : "Download a copy "), "whenever you've made changes, then move it somewhere safe. Keep the newest one and delete older copies."),
       h("button", { class: CAN_LINK_FILE ? "" : "primary", onClick: download }, "Download " + fileName)),
+    h("div", { class: "explain" }, h("p", {}, h("b", {}, "Where to keep copies. "), "At least two places that won't fail together: for example iCloud Drive (or Google Drive) ", h("i", {}, "and"), " a USB stick in the drawer where your backup key lives. A copy saved before you removed a key can still be opened by that key, so delete old copies.")),
     fileHandle && h("button", { class: "link", onClick: async () => { await forgetHandle(); fileHandle = null; fileWritable = false; draw(); } }, "Stop using the linked file"),
     h("p", { class: "fine" }, `This vault: save #${vault.revision}, ${plural(vault.items.length, "item")}, ${plural(file.keys.length, "key")}, ${file.recovery ? "Emergency Kit set" : "no Emergency Kit"}.`)];
 }
@@ -701,6 +753,15 @@ function settingsView() {
     h("h2", {}, "On this device"),
     h("label", {}, "Lock automatically after", selectOf([1, 5, 15, 60], settings.lockMinutes, (v) => plural(v, "minute") + " idle", (v) => { settings.lockMinutes = v; saveSettings(); })),
     h("label", {}, "Clear copied passwords after", selectOf([15, 30, 60, 120], settings.clipSeconds, (v) => `${v} seconds`, (v) => { settings.clipSeconds = v; saveSettings(); })),
+    h("h2", {}, "Install Hoard as an app"),
+    INSTALLED ? h("p", { class: "ok" }, "✓ You're using Hoard as an installed app. It also opens without internet.")
+      : [h("p", { class: "muted" }, "Gives Hoard its own icon and lets it open without internet. It's the same Hoard with the same security."),
+        installPrompt && h("button", { onClick: async () => { const p = installPrompt; installPrompt = null; p.prompt(); await p.userChoice.catch(() => {}); draw(); } }, "Install Hoard"),
+        h("ul", { class: "tight muted" },
+          h("li", {}, "iPhone / iPad (Safari): Share button → Add to Home Screen."),
+          h("li", {}, "Mac (Safari): File → Add to Dock."),
+          h("li", {}, "Chrome or Edge: the install icon at the right end of the address bar.")),
+        iosInstallNote()],
     h("h2", {}, "Keyboard shortcuts"),
     h("ul", { class: "tight muted" }, h("li", {}, "/ — search"), h("li", {}, "N — new login"), h("li", {}, "Esc — back"), h("li", {}, "Ctrl/⌘ + Shift + L — lock")),
     h("h2", {}, "Forget this device"),
@@ -751,6 +812,12 @@ addEventListener("keydown", (e) => {
   else if (e.key === "Escape") { flow = null; ui.mode = "list"; ui.editing = null; draw(); }
 });
 addEventListener("afterprint", () => document.getElementById("printkit")?.remove());
+addEventListener("beforeinstallprompt", (e) => { installPrompt = e; if (vault && ui.mode === "settings") draw(); });
+function askPersistentStorage() { navigator.storage?.persist?.().then((p) => log(`Persistent storage: ${p ? "granted" : "not granted"}`), () => {}); }
+// Offline copy of Hoard's own files (never the vault). It does nothing while online; see sw.js.
+if ("serviceWorker" in navigator && window.isSecureContext && window.top === window.self) {
+  navigator.serviceWorker.register("sw.js").then(() => log("Offline copy: ready"), (e) => log("Offline copy unavailable: " + errText(e)));
+}
 if (window.top !== window.self) document.body.textContent = "Hoard can't run inside another page.";
 log(`Ready. ${navigator.userAgent.replace(/\s*\(KHTML[^)]*\)/, "").slice(0, 160)}`);
 log(`WebAuthn: ${!!window.PublicKeyCredential}, secure context: ${window.isSecureContext}, file linking: ${CAN_LINK_FILE}`);

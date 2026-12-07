@@ -122,6 +122,7 @@ table.plain td:first-child { font-weight: 400; color: inherit; }
 }
 @page family { @top-left { content: "HOARD · THE FAMILY GUIDE"; } @bottom-left { content: "Hoard: The Family Guide"; } }
 @page tech { @top-left { content: "HOARD · SECURITY DESIGN"; } @bottom-left { content: "Hoard: Security Design"; } }
+@page keys { @top-left { content: "HOARD · YOUR KEYS, EVERYWHERE"; } @bottom-left { content: "Your Keys, Everywhere"; } }
 @page cover {
   margin: 0;
   @top-left-corner { content: none; background: none; } @top-left { content: none; background: none; } @top-center { content: none; background: none; }
@@ -132,7 +133,7 @@ table.plain td:first-child { font-weight: 400; color: inherit; }
   body { font-size: 10.4pt; line-height: 1.5; }
   .topnav, .screen-only { display: none !important; }
   .doc { max-width: none; padding: 0; }
-  body.family .doc { page: family; } body.tech .doc { page: tech; }
+  body.family .doc { page: family; } body.tech .doc { page: tech; } body.keys .doc { page: keys; }
   .cover { page: cover; height: 11in; margin: 0; padding: 1in 0.78in 0.7in; break-after: page; display: flex; flex-direction: column; }
   .cover h1 { font-size: 46pt; margin: 2.75in 0 0.22in; }
   .cover .sub { font-size: 14pt; margin-bottom: auto; }

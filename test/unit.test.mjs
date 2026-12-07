@@ -98,3 +98,26 @@ test("base64 helpers round-trip and refuse junk", () => {
   assert.deepEqual(fromB64(toB64(b)), b);
   assert.throws(() => fromB64("not*base64"));
 });
+
+// Plan Z: a .hoard file must open with the stock age CLI + the Emergency Kit code, no Hoard code involved.
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdtempSync, writeFileSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { fileURLToPath } from "node:url";
+import * as age from "age-encryption";
+const has = (c) => spawnSync("sh", ["-c", `command -v ${c}`]).status === 0;
+test("Plan Z: tools/recover-with-age.sh opens a vault with the age CLI and the kit code", { skip: !(has("age") && has("expect")) && "needs age and expect" }, async () => {
+  const { identity, recipient } = await newIdentity();
+  const code = await newRecoveryCode();
+  const e = new age.Encrypter(); e.addRecipient(recipient);
+  const vault = { name: "Z", id: crypto.randomUUID(), revision: 2, items: [{ id: "1", kind: "note", title: "plan-z-note", notes: "x" }] };
+  const f = { ...goodFile(), rev: 2, recovery: { wrapped: await wrapWithCode(identity, code), created: 1 }, data: toB64(await e.encrypt(JSON.stringify(vault))) };
+  const dir = mkdtempSync(tmpdir() + "/hoard-planz-");
+  try {
+    writeFileSync(dir + "/v.hoard", JSON.stringify(f));
+    const script = fileURLToPath(new URL("../tools/recover-with-age.sh", import.meta.url));
+    execFileSync("expect", ["-c", 'log_user 0; spawn -noecho sh -c "\\"$env(S)\\" \\"$env(F)\\" > \\"$env(O)\\""; expect "passphrase"; send "$env(C)\\r"; expect eof'],
+      { env: { ...process.env, S: script, F: dir + "/v.hoard", O: dir + "/out.json", C: code } });
+    assert.equal(JSON.parse(readFileSync(dir + "/out.json", "utf8")).items[0].title, "plan-z-note");
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

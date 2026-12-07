@@ -12,7 +12,7 @@
 <body class="tech">
 <nav class="topnav" aria-label="Site">
   <a class="brand" href="./"><img src="icon.svg" alt="">Hoard</a>
-  <a class="dim" href="help.html">Family Guide</a><a href="security.html">Security Design</a>
+  <a class="dim" href="help.html">Family Guide</a><a class="dim" href="keys.html">Your Keys, Everywhere</a><a href="security.html">Security Design</a>
   <span class="sp"></span>
   <a class="dim" href="hoard-security-design.pdf">PDF</a>
   <a class="open" href="./">Open Hoard</a>
@@ -52,7 +52,7 @@
       <li><span>10</span><a href="#t10">Glossary and references</a></li>
     </ol>
   </nav>
-  <p class="date">December 2026 · Hoard 1.0 · file format lite-1 · github.com/hord-brayden/hoard</p>
+  <p class="date">December 2026 · Hoard 1.1 · file format lite-1 · github.com/hord-brayden/hoard</p>
 </header>
 
 <div class="note">
@@ -230,6 +230,14 @@
 <p>Result: a removed factor, together with any <i>pre-rotation</i> copy, still yields the old V and that copy's contents. It cannot open post-rotation copies.</p>
 <h3>Save</h3>
 <p>A promise queue serializes saves: <code>revision += 1</code> → seal → localStorage → the linked file through the File System Access API, if it is writable. When another tab writes the vault, the <code>storage</code> event locks this tab, so a stale tab cannot overwrite newer data. When opening the saved vault, a readable linked file with a higher <code>rev</code> wins over the browser copy.</p>
+<h3>Exit path ("Plan Z"): recovery without Hoard</h3>
+<p>Because every layer is standard age, a vault opens with the stock <code>age</code> CLI (v1.3 or later, which reads <code>AGE-SECRET-KEY-PQ-1</code> identities) and the recovery code, with no Hoard code involved:</p>
+<ol class="num">
+  <li>Base64-decode <code>recovery.wrapped</code>: an age file with one scrypt stanza. <code>age -d</code> with the code as passphrase (canonical form: capitals, with dashes) yields V.</li>
+  <li>Base64-decode <code>data</code> and run <code>age -d -i V</code>. The output is the vault JSON.</li>
+</ol>
+<p><code>tools/recover-with-age.sh</code> does both steps with a private temporary directory, and a unit test runs it against the real CLI. This bounds the project's bus factor: if the site, the repository, and the maintainer all disappear, a vault with a recovery code stays recoverable with a widely packaged open-source tool. Authenticator paths have no equivalent today, because they need a FIDO2 PRF client bound to the RP ID.</p>
+
 <h3>Rollback detection</h3>
 <p>Each browser records the highest <code>(vault.id, revision)</code> it has opened. Opening a lower revision shows a warning. The record only moves up when the user accepts. This is trust on first use, per browser.</p>
 </section>
@@ -275,6 +283,8 @@
     <tr><td><code>default-src 'none'</code></td><td>Anything not explicitly allowed is blocked.</td></tr>
     <tr><td><code>script-src 'self'</code></td><td>Only the bundled app.js runs. No inline script, no eval, no third parties.</td></tr>
     <tr><td><code>connect-src 'none'</code></td><td><b>No fetch, XHR, WebSocket, beacon, or EventSource.</b> The page cannot send data.</td></tr>
+    <tr><td><code>worker-src 'self'</code></td><td>Only Hoard's own <code>sw.js</code> may be registered as a service worker.</td></tr>
+    <tr><td><code>/sw.js</code> policy</td><td>The service worker script gets its own header: <code>default-src 'none'; connect-src 'self'</code>. It can fetch Hoard's static files from its own origin and nothing else. The page's policy stays <code>connect-src 'none'</code>.</td></tr>
     <tr><td><code>style-src</code>, <code>img-src</code>, <code>font-src</code>, <code>manifest-src 'self'</code></td><td>Same-origin assets only. Inline style attributes are blocked.</td></tr>
     <tr><td><code>base-uri 'none'</code>, <code>form-action 'none'</code></td><td>No base-tag hijack. No form posting anywhere.</td></tr>
     <tr><td><code>frame-ancestors 'none'</code></td><td>Cannot be framed (clickjacking). Backed by X-Frame-Options and a JavaScript frame check.</td></tr>
@@ -290,11 +300,15 @@
     <tr><td>DOM safety</td><td>All user data goes in through <code>textContent</code> or attributes, never <code>innerHTML</code>. Links render only for http(s) URLs, with <code>noopener noreferrer</code>.</td></tr>
     <tr><td>Exposure limits</td><td>Masked by default and re-masked after 30 seconds. Clipboard overwrite after 15 to 120 seconds (best effort). Idle lock after 1 to 60 minutes. Locks when another tab writes the vault.</td></tr>
     <tr><td>Parsing</td><td>Strict shapes, size caps on every field. typage refuses scrypt work factors above 2<sup>20</sup>, which bounds denial of service.</td></tr>
+    <tr><td>Offline service worker</td><td>On install it caches the build's static files under a version derived from the hashes of every file; on activate it deletes other versions. Its fetch handler returns immediately unless <code>navigator.onLine === false</code>, so online loads never pass through it and a fix is never masked by a stale cache. It never handles vault data, which lives in page storage and user-picked files. A deliberate consequence: an offline launch runs the last cached build, which is the same code-delivery trust as the online case, frozen at that version.</td></tr>
+    <tr><td>Backup tracking</td><td>Per vault ID, the browser records the last save that reached somewhere other than browser storage (download, linked-file write, or a file opened from disk at its own save number). The UI shows a three-step checklist (second authenticator, recovery code, backup file) until all are done, then a reminder when the backup is 7+ days and at least one save behind. Records hold only a save number, a time, and a method.</td></tr>
+    <tr><td>Storage durability</td><td>Hoard calls <code>navigator.storage.persist()</code> after create and unlock. Browsers grant it by heuristic, so it is a hint and not a guarantee. On Safari, script-writable storage for a site not used in 7 days of browsing can be deleted, and Home Screen web apps are exempt (WebKit Tracking Prevention policy). Guidance therefore treats the <code>.hoard</code> file as the copy of record.</td></tr>
     <tr><td>Export</td><td>The CSV holds exact values with no formula escaping (escaping would corrupt secrets), behind an explicit warning not to open it in a spreadsheet.</td></tr>
   </tbody>
 </table>
 <h3>Supply chain and deployment</h3>
 <ul>
+  <li><b>License:</b> source-available, permission required (see <code>LICENSE</code>). Anyone may read and audit the code, use the official site, and build an unmodified copy to verify the deployment or recover their own data. Everything else needs written permission. Third-party notices (BSD-3-Clause typage, MIT noble and scure, OFL fonts) ship as <code>THIRD_PARTY_NOTICES.txt</code>. Copies obtained while the repository was MIT-licensed (Hoard 1.0) remain under MIT for those who obtained them.</li>
   <li><b>Pinned runtime dependency:</b> <code>age-encryption</code> 0.3.1, which brings @noble/ciphers, curves, hashes, post-quantum, and @scure/base. The lockfile is committed. <code>npm audit</code>: 0 known vulnerabilities at release.</li>
   <li><b>Bundling:</b> esbuild produces a single <code>app.js</code>. <code>dist/SHA256SUMS</code> covers every served file.</li>
   <li><b>Deployment:</b> the owner deploys from a tested local build. The Cloudflare account is protected by a hardware security key. Every release is checked by hashing the live files against the build.</li>
@@ -332,7 +346,8 @@
   <li><b>No sync.</b> Single-writer habits, cross-tab locking, and newest-copy selection reduce conflicts. They do not merge.</li>
   <li><b>JavaScript memory</b> cannot be zeroed. Plaintext stays in the heap while unlocked.</li>
   <li><b>Clipboard clearing</b> is best effort. OS clipboard history may keep values.</li>
-  <li><b>Platform coverage:</b> verified on Chrome for macOS and on iOS Safari with NFC YubiKeys (5 Series and Security Key Series). Windows, Android, and Firefox are pending.</li>
+  <li><b>Platform coverage:</b> verified on Chrome for macOS and on iOS Safari with NFC YubiKeys (5 Series and Security Key Series). Windows, Android, and Firefox are pending. Security keys inside an iOS Home Screen web app have no official confirmation and must be tested per device.</li>
+  <li><b>Installed-app storage is separate:</b> Home Screen web apps (iOS) and Safari web apps (macOS) do not share storage with the browser. The user opens the <code>.hoard</code> file once inside the installed app.</li>
 </ol>
 
 <h3>Risk ranking</h3>
@@ -351,6 +366,7 @@
 <!-- =============================== PART 8 =============================== -->
 <section id="t8">
 <div class="part"><div class="num">8</div><div><div class="lbl">Part 8</div><h2>Planned: the lease service</h2></div></div>
+<div class="note"><h5>Status: designed, deliberately not built</h5><p>The lease needs a server. For Hoard 1.1 the owner chose to keep the zero-server, zero-network posture. Rotation already stops removed keys from opening anything saved afterwards. The lease would add revocation of copies saved before, and is the next step if that becomes worth running a server for.</p></div>
 <p class="lead">Goal: revoke a removed authenticator's access even to old copies, and let the owner manage which keys may open a vault, without the server ever seeing V or vault data.</p>
 <div class="flow">
   <div class="box">Browser<small>holds the file</small></div>
@@ -386,8 +402,8 @@
 <table>
   <thead><tr><th class="w30">Suite</th><th>Covers</th></tr></thead>
   <tbody>
-    <tr><td>Unit (node:test, 8)</td><td>Recovery code format, uniqueness, normalization, and typo detection. Wrap and unwrap with the right code and refusal with another valid one. Hostile-file parsing (12 malformed files, size caps, unknown-field stripping). Vault validation, including prototype tricks. Exact CSV round-trips (quotes, newlines, leading = + − @). Generator classes and bounds. base64.</td></tr>
-    <tr><td>End-to-end (real Chrome, 11)</td><td>Virtual CTAP2 authenticators with PRF and UV, served with the production CSP. Create. Every item kind, with live TOTP. No plaintext in storage or files. HTML injection is inert. Recovery code: create, typo, wrong code, unlock. Backup. Rollback warning. Add a key and unlock with it alone. Removal rotates V while the same code keeps working. A replaced code is refused. Rename. Password check. Export. Phone layout. Guide pages.</td></tr>
+    <tr><td>Unit (node:test, 9)</td><td>Plan Z: <code>tools/recover-with-age.sh</code> opens a fresh vault with the stock age CLI and the recovery code. Recovery code format, uniqueness, normalization, and typo detection. Wrap and unwrap with the right code and refusal with another valid one. Hostile-file parsing (12 malformed files, size caps, unknown-field stripping). Vault validation, including prototype tricks. Exact CSV round-trips (quotes, newlines, leading = + − @). Generator classes and bounds. base64.</td></tr>
+    <tr><td>End-to-end (real Chrome, 12)</td><td>Virtual CTAP2 authenticators with PRF and UV, served with the production CSP. Create. Every item kind, with live TOTP. No plaintext in storage or files. HTML injection is inert. Recovery code: create, typo, wrong code, unlock. Backup. Rollback warning. Add a key and unlock with it alone. Removal rotates V while the same code keeps working. A replaced code is refused. Protection checklist across reloads. Rename. Password check. Export. Phone layout. Guide pages. Offline launch from the service worker cache with the network off.</td></tr>
     <tr><td>Release checks</td><td><code>npm audit</code>. Secret scan of the repository. Live SHA-256 equals the build. Response headers verified.</td></tr>
   </tbody>
 </table>
@@ -400,6 +416,7 @@
   <li>Check the effective production CSP in the response headers.</li>
   <li>Review recovery-code entropy, checksum, and normalization, and scrypt cost on low-end phones.</li>
   <li>Assess code-delivery risk, and whether a signed distribution should be the default for high-risk users.</li>
+  <li>Review <code>sw.js</code>: it must never respond while online, and never cache anything outside the build's file list.</li>
   <li>Review the lease design before it is built.</li>
 </ul>
 <h3>Reporting</h3>
@@ -437,6 +454,8 @@
     <tr><td>WebAuthn Level 3</td><td><a href="https://www.w3.org/TR/webauthn-3/">w3.org/TR/webauthn-3</a></td></tr>
     <tr><td>CTAP 2.1</td><td><a href="https://fidoalliance.org/specifications/">fidoalliance.org/specifications</a></td></tr>
     <tr><td>scrypt (RFC 7914)</td><td><a href="https://www.rfc-editor.org/rfc/rfc7914">rfc-editor.org/rfc/rfc7914</a></td></tr>
+    <tr><td>age v1.3.0 (PQ identities)</td><td><a href="https://github.com/FiloSottile/age/releases/tag/v1.3.0">github.com/FiloSottile/age/releases/tag/v1.3.0</a></td></tr>
+    <tr><td>WebKit storage policy</td><td><a href="https://webkit.org/tracking-prevention/">webkit.org/tracking-prevention</a> · <a href="https://webkit.org/blog/14403/updates-to-storage-policy/">Updates to Storage Policy</a></td></tr>
     <tr><td>TOTP (RFC 6238)</td><td><a href="https://www.rfc-editor.org/rfc/rfc6238">rfc-editor.org/rfc/rfc6238</a></td></tr>
     <tr><td>CNSA 2.0</td><td>NSA Commercial National Security Algorithm Suite 2.0, September 2022</td></tr>
   </tbody>

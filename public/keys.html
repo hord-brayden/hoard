@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Your Keys, Everywhere: how to use two YubiKeys to lock down your Apple, Google and Microsoft accounts, protect your notes and photos, back up the things that matter, and set up a family plan that doesn't depend on one person.">
+<title>Your Keys, Everywhere</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="icon" href="icon.svg">
+</head>
+<body class="keys">
+<nav class="topnav" aria-label="Site">
+  <a class="brand" href="./"><img src="icon.svg" alt="">Hoard</a>
+  <a class="dim" href="help.html">Family Guide</a><a href="keys.html">Your Keys, Everywhere</a><a class="dim" href="security.html">Security Design</a>
+  <span class="sp"></span>
+  <a class="dim" href="hoard-keys-everywhere.pdf">PDF</a>
+  <a class="open" href="./">Open Hoard</a>
+</nav>
+<div class="doc">
+
+<header class="cover">
+  <svg class="art" viewBox="0 0 300 300" aria-hidden="true" fill="none" stroke="#d62b36" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="150" cy="150" r="96" stroke="#5a6a8c"/>
+    <circle cx="150" cy="150" r="20"/>
+    <path d="M150 130 V70 M150 170 V230 M130 150 H70 M170 150 H230" stroke="#5a6a8c"/>
+    <rect x="128" y="40" width="44" height="30" rx="8"/>
+    <rect x="128" y="230" width="44" height="30" rx="8"/>
+    <rect x="40" y="135" width="30" height="30" rx="8"/>
+    <rect x="230" y="135" width="30" height="30" rx="8"/>
+  </svg>
+  <span class="kick">Reference guide</span>
+  <h1>Your Keys, Everywhere</h1>
+  <p class="sub">Using two YubiKeys to lock down your Apple, Google and Microsoft accounts, protect your notes and photos, back up what matters, and build a family plan that doesn't depend on one person</p>
+  <nav class="contents" aria-label="Contents">
+    <h4>Contents</h4>
+    <ol>
+      <li><span>01</span><a href="#k1">The idea in one page</a></li>
+      <li><span>02</span><a href="#k2">Your keys: the rules that never change</a></li>
+      <li><span>03</span><a href="#k3">Email first: Google</a></li>
+      <li><span>04</span><a href="#k4">Apple: your account, iCloud, and Notes</a></li>
+      <li><span>05</span><a href="#k5">Microsoft, password managers, and everything else</a></li>
+      <li><span>06</span><a href="#k6">Backing up the bits and bobs</a></li>
+      <li><span>07</span><a href="#k7">A family plan that doesn't depend on one person</a></li>
+      <li><span>08</span><a href="#k8">One afternoon: the checklist</a></li>
+      <li><span>09</span><a href="#k9">Sources</a></li>
+    </ol>
+  </nav>
+  <p class="date">December 2026 · companion to Hoard 1.1 · hoard-vault.pages.dev</p>
+</header>
+
+<div class="note">
+  <h5>How to use this guide</h5>
+  <p>Part 1 is the whole idea in plain language. Parts 2 to 5 are step-by-step: do them in order, because email comes first. Parts 6 and 7 are about backups and family. Part 8 is a checklist for one afternoon. Every fact about Apple, Google, Microsoft and Yubico comes from their own published pages, listed in Part 9.</p>
+  <p><b>Accuracy note:</b> checked against those pages in December 2026. Companies change menus and rules. If a screen looks different, the company's own help page (Part 9) is the authority.</p>
+</div>
+
+<!-- =============================== PART 1 =============================== -->
+<section id="k1">
+<div class="part"><div class="num">1</div><div><div class="lbl">Part 1</div><h2>The idea in one page</h2></div></div>
+<div class="eyebrow">In 10 seconds</div>
+<div class="say"><p>The same two small keys that open Hoard can also guard your email, your Apple or Google account, and the photos and notes inside them. A thief on the other side of the world can't touch a key in your pocket, so they can't get in.</p></div>
+<div class="eyebrow">In 1 minute</div>
+<div class="say"><p>Almost every account break-in starts with a stolen or guessed password, or a fake website that tricks someone into typing a password or a texted code. A security key ends that trick. It only answers the real website it was set up with, so it can't be fooled by a look-alike, and it has to be physically touched.</p></div>
+<div class="say"><p>The U.S. Cybersecurity and Infrastructure Security Agency (CISA) puts it simply: a physical security key "provides the best protection against phishing and is easy to use."</p></div>
+<div class="eyebrow">Two jobs, one pair of keys</div>
+<table>
+  <thead><tr><th class="w25">Job</th><th class="w35">What the key protects</th><th>Where</th></tr></thead>
+  <tbody>
+    <tr><td><b>Guarding accounts</b></td><td>Signing in to email, Apple, Google, Microsoft, password managers.</td><td>Parts 3 to 5 of this guide.</td></tr>
+    <tr><td><b>Locking secrets</b></td><td>Passwords, 2FA setup keys, recovery codes, private notes, kept in one encrypted file.</td><td>Hoard (the Family Guide).</td></tr>
+  </tbody>
+</table>
+<div class="note"><h5>Why email comes first</h5><p>Almost every "forgot password" link goes to email. Whoever controls the email can reset nearly everything else. Lock email down first, then the Apple or Google account that holds the phone's backups, then the rest.</p></div>
+</section>
+
+<!-- =============================== PART 2 =============================== -->
+<section id="k2">
+<div class="part"><div class="num">2</div><div><div class="lbl">Part 2</div><h2>Your keys: the rules that never change</h2></div></div>
+<h3>Always two keys, registered everywhere</h3>
+<p>Every account in this guide gets <b>both</b> keys: one on the keyring, one kept at home in a safe place. Register both on the same day, while both are in hand. A site that knows only one key is one lost keyring away from a lockout. Apple goes further and requires at least two.</p>
+<h3>The PIN</h3>
+<table>
+  <thead><tr><th class="w30">Rule</th><th>Detail</th></tr></thead>
+  <tbody>
+    <tr><td>One PIN per key</td><td>It is the key's own PIN, typed when a site or Hoard asks. It is not sent to any website.</td></tr>
+    <tr><td>3 wrong tries</td><td>The key must be unplugged and plugged back in (or tapped again) before more tries.</td></tr>
+    <tr><td>8 wrong tries in a row</td><td>The key's passkey feature locks. The only fix is a reset, which <b>erases every passkey and registration on that key</b>, with no way to recover them. That is why the second key matters.</td></tr>
+    <tr><td>Never written on the key</td><td>Keep it in your head or in Hoard. Never on the Emergency Kit sheet.</td></tr>
+  </tbody>
+</table>
+<h3>How many accounts a key can hold</h3>
+<p>Some sites store a "passkey" on the key itself. A YubiKey 5 with firmware 5.0 to 5.6 holds up to 25 of these. Firmware 5.7 and later holds up to 100. Sites that use the key only as a second step (after a password) don't use up those slots.</p>
+<h3>Keep a key register</h3>
+<p>Make a secure note in Hoard called <b>Key register</b>: every account where the keys are registered, and the date. When a key is lost, that list is the to-do list (remove the lost key from each one). When a new key arrives, it is the list of places to add it.</p>
+<div class="say"><p>"Two keys, everywhere, same day. One on the keyring, one at home. The PIN lives in your head."</p></div>
+</section>
+
+<!-- =============================== PART 3 =============================== -->
+<section id="k3">
+<div class="part"><div class="num">3</div><div><div class="lbl">Part 3</div><h2>Email first: Google</h2></div></div>
+<h3>Add your keys to a Google Account</h3>
+<ol class="num">
+  <li>On a computer, open <b>myaccount.google.com → Security</b>, then <b>2-Step Verification</b> (turn it on if it isn't).</li>
+  <li>Add a <b>security key</b> or a <b>passkey</b>, and follow the prompts. Any FIDO1 or FIDO2 key works as a second step. Saving a passkey on the key needs FIDO2, which every YubiKey 5 supports.</li>
+  <li>Repeat for the second key.</li>
+  <li>Write both into the Key register in Hoard.</li>
+</ol>
+<div class="note"><h5>Things Google says to expect</h5>
+  <p>A newly added key can take up to 7 days before it works at sign-in. Recovering an account after losing a key takes 3 to 5 business days. Keys added before May 2023 may need removing and adding again to hold a passkey. Newly registered keys don't work on Android 8.0 and older.</p></div>
+<h3>Google Advanced Protection: the strongest setting</h3>
+<p>For people most likely to be targeted (public figures, people handling money for others, anyone who has been attacked before), Google's <b>Advanced Protection Program</b> requires a passkey or security key to sign in. Google recommends a main key and at least one backup. Before enrolling you need a recovery email, a recovery phone, and 2-Step Verification turned on.</p>
+<table>
+  <thead><tr><th class="w30">What it changes</th><th>What that means day to day</th></tr></thead>
+  <tbody>
+    <tr><td>Sign-in needs a key or passkey</td><td>A stolen password alone is worthless.</td></tr>
+    <tr><td>Only verified third-party apps can see sensitive data</td><td>Some older apps that read Gmail stop working.</td></tr>
+    <tr><td>Stronger download checks; app installs limited to verified stores</td><td>Fewer risky files and apps.</td></tr>
+    <tr><td>App passwords blocked</td><td>Old mail programs that used app passwords need a modern sign-in.</td></tr>
+    <tr><td>Stricter account recovery</td><td>Slower for an attacker, and slower for you if every key is lost. Keep both keys safe.</td></tr>
+  </tbody>
+</table>
+<h3>After you're gone: Inactive Account Manager</h3>
+<p>Google's <b>Inactive Account Manager</b> lets you choose a waiting period. If the account sits unused that long, up to 10 trusted people are notified and can download the data you chose for them. Without a plan, Google may delete accounts that are inactive for two years or more.</p>
+</section>
+
+<!-- =============================== PART 4 =============================== -->
+<section id="k4">
+<div class="part"><div class="num">4</div><div><div class="lbl">Part 4</div><h2>Apple: your account, iCloud, and Notes</h2></div></div>
+<p class="lead">Apple offers three separate protections that stack. Together they are the closest thing to "lock my iPhone's notes and photos with my key".</p>
+<div class="layer"><div class="k">Layer 1</div><div class="v"><b>Security Keys for Apple Account.</b> Nobody can sign in to your Apple Account on a new device without one of your keys. That is the front door to everything in iCloud.</div></div>
+<div class="layer"><div class="k">Layer 2</div><div class="v"><b>Advanced Data Protection.</b> Your Notes, Photos, iCloud Drive and device backups are end-to-end encrypted. Apple itself can't read them, or hand them over.</div></div>
+<div class="layer acc"><div class="k">Layer 3</div><div class="v"><b>Locked notes.</b> Individual notes need your passcode, password, Face ID or Touch ID to open, even on your own unlocked phone.</div></div>
+
+<h3>Layer 1: Security Keys for Apple Account</h3>
+<table>
+  <thead><tr><th class="w30">Requirement</th><th>Detail</th></tr></thead>
+  <tbody>
+    <tr><td>How many keys</td><td>At least two, up to six. Any FIDO Certified security key, including YubiKeys.</td></tr>
+    <tr><td>Software</td><td>Every device signed in to the account must run iOS 16.3, iPadOS 16.3, or macOS Ventura 13.2 or later. iCloud for Windows needs version 15 or later. Web sign-in works in an up-to-date browser.</td></tr>
+    <tr><td>Which connector</td><td>NFC works only with iPhone. USB-C works with iPhone 15 and later and most Macs. Lightning keys work with iPhone 14 and earlier.</td></tr>
+    <tr><td>Not available for</td><td>Child accounts, Managed Apple Accounts (work or school), and an Apple Watch paired to a family member's iPhone. Older devices that can't be updated can no longer sign in.</td></tr>
+  </tbody>
+</table>
+<p><b>To set up (iPhone):</b> Settings → your name → Sign-In &amp; Security → Two-Factor Authentication → Security Keys → <b>Add Security Keys</b>, and follow the prompts for both keys. To stop using keys later: the same screen, <b>Remove All Security Keys</b>.</p>
+<div class="say"><p><b>Apple's own warning:</b> "If you lose all of your trusted devices and security keys, you could be locked out of your account permanently." Two keys, kept apart, is not optional.</p></div>
+
+<h3>Layer 2: Advanced Data Protection for iCloud</h3>
+<table>
+  <thead><tr><th class="w30">With it turned on</th><th>Detail</th></tr></thead>
+  <tbody>
+    <tr><td>End-to-end encrypted</td><td>iCloud Backup (including device and Messages backups), iCloud Drive, Photos, Notes, Reminders, Safari bookmarks, Voice Memos, Wallet passes, Freeform, Shortcuts.</td></tr>
+    <tr><td>Still not end-to-end encrypted</td><td>iCloud Mail, Contacts, and Calendars. Shared Albums, collaboration on iWork files, "anyone with the link" sharing, and some metadata.</td></tr>
+    <tr><td>Before you can turn it on</td><td>Set up a <b>recovery contact</b> or a <b>recovery key</b> (a 28-character code). Two-factor authentication must be on. Devices need iOS 16.2, macOS 13.1, watchOS 9.2, or iCloud for Windows 14.1 or later.</td></tr>
+    <tr><td>The trade-off</td><td>Apple no longer holds the keys, so it can't help recover that data. iCloud.com access is off by default and can be turned back on from a trusted device.</td></tr>
+  </tbody>
+</table>
+<p><b>To turn on (iPhone):</b> Settings → your name → iCloud → Advanced Data Protection → <b>Turn on Advanced Data Protection</b>, then follow the steps to set up your recovery method.</p>
+<div class="note"><h5>Where the recovery key goes</h5><p>If you choose a recovery key, treat it exactly like the Hoard Emergency Kit: printed, stored in the safe, never photographed. A recovery contact is a good choice for most families: someone you trust who also has an Apple device.</p></div>
+
+<h3>Layer 3: Locking notes, and the honest answer about keys</h3>
+<p>Apple Notes can lock individual notes with your <b>iPhone passcode</b> (or Mac login password), or with a separate password used only for Notes, plus Face ID or Touch ID. Apple can't recover a forgotten Notes-only password.</p>
+<div class="note"><h5>Can a YubiKey lock a note?</h5><p>Apple's help pages list only a passcode or password and Face ID or Touch ID for locking notes. They don't offer security keys. So the way to put your key in front of your notes is Layers 1 and 2: the key guards the account, and Advanced Data Protection keeps the notes encrypted so that only your devices can read them. For a note that should open <i>only</i> with the physical key, such as a safe combination or a recovery code, keep it in Hoard.</p></div>
+<p>Notes that can't be locked: shared notes, Quick Notes, notes with tags, notes with PDF, audio, video or document attachments, and notes synced over IMAP. Managed Apple Accounts can't lock notes.</p>
+
+<div class="keep"><h3>After you're gone: Legacy Contact</h3>
+<p>A <b>Legacy Contact</b> is someone you choose to get your Apple Account data after your death: photos, messages, notes, files and device backups. They don't get purchased media or anything in iCloud Keychain (passwords, passkeys, payment cards). They need the access key Apple gives you, plus a death certificate. Apple suggests printing the access key and keeping it with your estate documents. Setup needs iOS 15.2, iPadOS 15.2, or macOS 12.1 or later.</p></div>
+</section>
+
+<!-- =============================== PART 5 =============================== -->
+<section id="k5">
+<div class="part"><div class="num">5</div><div><div class="lbl">Part 5</div><h2>Microsoft, password managers, and everything else</h2></div></div>
+<h3>Microsoft (personal account: Outlook, Xbox, Office)</h3>
+<p>At <b>account.live.com/proofs/manage</b>, choose <b>Add a new way to sign in or verify</b>, then <b>Face, Fingerprint, PIN, or Security Key</b>, and save the passkey to the security key. Do it for both keys. Microsoft's separate "sign in with a security key" article is for work and school accounts; ignore it for a family account.</p>
+<h3>Password managers</h3>
+<table>
+  <thead><tr><th class="w24">Service</th><th>Security key support</th></tr></thead>
+  <tbody>
+    <tr><td>Bitwarden</td><td>Two-step login with a security key is free for everyone. Free accounts can register up to 5 keys or passkeys, Premium up to 10.</td></tr>
+    <tr><td>1Password</td><td>A YubiKey can be the second factor instead of a six-digit code in supported apps and browsers. Browsers without key support fall back to an authenticator app, and without one the only path after losing the key is 1Password support. Set up an authenticator app as well.</td></tr>
+    <tr><td>Apple Passwords</td><td>Protected by your Apple Account, so Layer 1 in Part 4 protects it too.</td></tr>
+  </tbody>
+</table>
+<h3>Everything else: banks, shopping, utilities</h3>
+<ol class="num">
+  <li>Look in each account's security settings for <b>passkey</b> or <b>security key</b>. Use it where offered, with both keys.</li>
+  <li>Where only an authenticator app is offered, use it, and store the 2FA setup key in Hoard (Hoard shows the codes too).</li>
+  <li>Where only text messages are offered, use them: any second step beats none. Ask your mobile carrier about a port-out PIN or SIM lock, which makes stealing your number harder.</li>
+  <li>Save every account's <b>recovery codes</b> in Hoard as they appear.</li>
+</ol>
+<div class="note"><h5>CISA's rule of thumb</h5><p>"Phishing-resistant MFA is the standard all industry leaders should strive for, but any MFA is better than no MFA."</p></div>
+</section>
+
+<!-- =============================== PART 6 =============================== -->
+<section id="k6">
+<div class="part"><div class="num">6</div><div><div class="lbl">Part 6</div><h2>Backing up the bits and bobs</h2></div></div>
+<p class="lead">Everything worth keeping falls into one of four places. The rule for each is different.</p>
+<table>
+  <thead><tr><th class="w22">What</th><th class="w30">Where it lives</th><th>Backup rule</th></tr></thead>
+  <tbody>
+    <tr><td>Passwords, 2FA setup keys, recovery codes, PINs for other things, safe combinations, private notes</td><td>Hoard</td><td>The <code>.hoard</code> file in two places (for example iCloud Drive and a USB stick). It is useless without a key or the Emergency Kit, so cloud storage is fine.</td></tr>
+    <tr><td>Photos, documents, scans of IDs and insurance papers, device backups</td><td>iCloud with Advanced Data Protection, or Google Drive / Photos</td><td>The account is guarded by both keys (Parts 3 and 4). For irreplaceable photos, add a yearly copy to an external drive kept at home.</td></tr>
+    <tr><td>Hoard Emergency Kit, Apple recovery key, Apple Legacy Contact access key</td><td>Paper only</td><td>Fireproof safe or safe-deposit box. Never photographed, never typed into a phone or computer except to use it.</td></tr>
+    <tr><td>The keys themselves</td><td>One on the keyring, one at home</td><td>Never stored together. Never in the same place as the Emergency Kit.</td></tr>
+  </tbody>
+</table>
+<h3>The 3-2-1 habit, made simple</h3>
+<p>Three copies of what matters, on two different kinds of storage, one of them away from home. For Hoard: the browser's copy, the file in iCloud Drive, and the file on a USB stick in the safe. Hoard's checklist reminds you when the backup file falls behind.</p>
+<h3>Things that are easy to forget</h3>
+<ul class="check">
+  <li>Recovery codes shown when turning on 2FA anywhere: straight into Hoard.</li>
+  <li>The Wi-Fi password, the alarm code, the garage code, the safe combination.</li>
+  <li>Account numbers and support phone numbers for banks and insurance.</li>
+  <li>Which email address each important account uses.</li>
+  <li>The Key register (Part 2).</li>
+</ul>
+</section>
+
+<!-- =============================== PART 7 =============================== -->
+<section id="k7">
+<div class="part"><div class="num">7</div><div><div class="lbl">Part 7</div><h2>A family plan that doesn't depend on one person</h2></div></div>
+<p class="lead">The goal: if the family's "tech person" is busy, away, or gone, everyone can still get in, and nothing depends on them maintaining software.</p>
+<h3>Lean on what big companies maintain, keep the crown jewels in Hoard</h3>
+<table>
+  <thead><tr><th class="w25">Layer</th><th class="w35">Use</th><th>Who maintains it</th></tr></thead>
+  <tbody>
+    <tr><td>Account sign-in</td><td>Apple or Google account with two security keys (Parts 3 to 4)</td><td>Apple and Google</td></tr>
+    <tr><td>Everyday website passwords</td><td>Apple Passwords, Google Password Manager, or Bitwarden, all guarded by the account's keys</td><td>Apple, Google, Bitwarden</td></tr>
+    <tr><td>Photos, notes, documents</td><td>iCloud with Advanced Data Protection, or Google</td><td>Apple and Google</td></tr>
+    <tr><td>Crown jewels: recovery codes, 2FA setup keys, the most sensitive notes</td><td>Hoard, unlocked by the same keys</td><td>Nobody needs to: see Plan Z below</td></tr>
+  </tbody>
+</table>
+<div class="note"><h5>Plan Z: Hoard never needs a maintainer</h5><p>Every Hoard vault is standard <b>age</b> encryption, a free, open tool that is widely available. With the vault file and the Emergency Kit code, anyone technical can open a vault with age alone (version 1.3 or later), even if the Hoard website and its author are gone. The steps are in the Family Guide, Part 4, and in <i>Hoard: Security Design</i>.</p></div>
+<h3>Who holds what</h3>
+<table>
+  <thead><tr><th class="w30">Item</th><th>Suggested holder</th></tr></thead>
+  <tbody>
+    <tr><td>Keys</td><td>Each person holds their own two. Nobody holds anyone else's.</td></tr>
+    <tr><td>Each person's Hoard Emergency Kit</td><td>Their own safe, or a sealed envelope with one trusted person.</td></tr>
+    <tr><td>Apple recovery contact</td><td>A spouse, adult child, or sibling with an Apple device.</td></tr>
+    <tr><td>Legacy Contact (Apple), Inactive Account Manager (Google)</td><td>The person who would handle the estate. Access key printed and kept with the will.</td></tr>
+  </tbody>
+</table>
+<div class="keep"><h3>One page for the safe</h3>
+<p>Next to the will, a single sheet that says, in plain words: where the Emergency Kits are, who the recovery and legacy contacts are, that the keys' PINs are known only to their owners, and that the Hoard vault file is in iCloud Drive and on the USB stick. Not on it: any password, PIN, or code.</p></div>
+</section>
+
+<!-- =============================== PART 8 =============================== -->
+<section id="k8">
+<div class="part"><div class="num">8</div><div><div class="lbl">Part 8</div><h2>One afternoon: the checklist</h2></div></div>
+<p>Allow about two hours with both keys, a phone, and a computer. Do it in this order.</p>
+<ol class="num">
+  <li><b>Hoard:</b> create the vault, add the second key, make and print the Emergency Kit, save a backup file (Family Guide, Part 2). Start the <b>Key register</b> note.</li>
+  <li><b>Email:</b> add both keys to the main email account (Part 3). Note it in the Key register.</li>
+  <li><b>Apple or Google account:</b> add both keys (Part 4 or 3). Turn on Advanced Data Protection on Apple, and choose a recovery contact or print the recovery key.</li>
+  <li><b>Legacy:</b> set a Legacy Contact (Apple) or Inactive Account Manager (Google).</li>
+  <li><b>Password manager and Microsoft:</b> add both keys (Part 5).</li>
+  <li><b>Banks and the rest:</b> the strongest option each one offers; recovery codes into Hoard.</li>
+  <li><b>Store:</b> the backup key in its home spot, the Emergency Kit and recovery key in the safe, the vault file on a USB stick in the safe.</li>
+  <li><b>Calendar:</b> a yearly reminder to check both keys still work everywhere (Family Guide, Part 7, "Once a year").</li>
+</ol>
+<div class="say"><p>"Email, then Apple or Google, then everything else. Two keys everywhere. Paper in the safe. Done."</p></div>
+</section>
+
+<!-- =============================== PART 9 =============================== -->
+<section id="k9">
+<div class="part"><div class="num">9</div><div><div class="lbl">Part 9</div><h2>Sources</h2></div></div>
+<p>Each fact in this guide comes from the company's own published page, checked in December 2026.</p>
+<table class="plain">
+  <tbody>
+    <tr><td>Apple: Security Keys for Apple Account</td><td><a href="https://support.apple.com/en-us/102637">support.apple.com/en-us/102637</a></td></tr>
+    <tr><td>Apple: iCloud data security overview</td><td><a href="https://support.apple.com/en-us/102651">support.apple.com/en-us/102651</a></td></tr>
+    <tr><td>Apple: turn on Advanced Data Protection</td><td><a href="https://support.apple.com/en-us/108756">support.apple.com/en-us/108756</a></td></tr>
+    <tr><td>Apple: lock notes on iPhone and iPad</td><td><a href="https://support.apple.com/en-us/102537">support.apple.com/en-us/102537</a></td></tr>
+    <tr><td>Apple: lock notes on Mac</td><td><a href="https://support.apple.com/guide/notes/lock-your-notes-not28c5f5468/mac">support.apple.com/guide/notes (lock your notes)</a></td></tr>
+    <tr><td>Apple: Legacy Contact</td><td><a href="https://support.apple.com/en-us/102631">support.apple.com/en-us/102631</a></td></tr>
+    <tr><td>Apple: web apps on Mac (Add to Dock)</td><td><a href="https://support.apple.com/en-us/104996">support.apple.com/en-us/104996</a></td></tr>
+    <tr><td>Google: security keys for 2-Step Verification</td><td><a href="https://support.google.com/accounts/answer/6103523">support.google.com/accounts/answer/6103523</a></td></tr>
+    <tr><td>Google: Advanced Protection Program</td><td><a href="https://support.google.com/accounts/answer/7539956">support.google.com/accounts/answer/7539956</a> · <a href="https://landing.google.com/advancedprotection/">landing.google.com/advancedprotection</a></td></tr>
+    <tr><td>Google: Inactive Account Manager</td><td><a href="https://support.google.com/accounts/answer/3036546">support.google.com/accounts/answer/3036546</a></td></tr>
+    <tr><td>Microsoft: create and save a passkey</td><td><a href="https://support.microsoft.com/account-billing/signing-in-with-a-passkey-09a49a86-ca47-406c-8acc-ed0e3c852c6d">support.microsoft.com (signing in with a passkey)</a></td></tr>
+    <tr><td>Bitwarden: FIDO2 two-step login</td><td><a href="https://bitwarden.com/help/setup-two-step-login-fido/">bitwarden.com/help/setup-two-step-login-fido</a></td></tr>
+    <tr><td>1Password: security keys</td><td><a href="https://support.1password.com/security-key/">support.1password.com/security-key</a></td></tr>
+    <tr><td>Yubico: passkey storage by firmware</td><td><a href="https://docs.yubico.com/hardware/yubikey-guidance/best-practices/sp-bestpractices-passkeys.html">docs.yubico.com (passkey best practices)</a></td></tr>
+    <tr><td>Yubico: FIDO2 PIN and reset</td><td><a href="https://docs.yubico.com/hardware/yubikey/yk-tech-manual/yk5-apps-fido.html">docs.yubico.com (YubiKey 5 FIDO apps)</a></td></tr>
+    <tr><td>CISA: require multifactor authentication</td><td><a href="https://www.cisa.gov/secure-our-world/require-multifactor-authentication">cisa.gov/secure-our-world</a> · <a href="https://www.cisa.gov/MFA">cisa.gov/MFA</a></td></tr>
+    <tr><td>WebKit: storage policy (Safari)</td><td><a href="https://webkit.org/tracking-prevention/">webkit.org/tracking-prevention</a></td></tr>
+    <tr><td>age v1.3.0 (post-quantum keys)</td><td><a href="https://github.com/FiloSottile/age/releases/tag/v1.3.0">github.com/FiloSottile/age/releases</a></td></tr>
+  </tbody>
+</table>
+<p class="footer">Hoard · <a href="./">Open Hoard</a> · <a href="help.html">Hoard: The Family Guide</a> · <a href="security.html">Hoard: Security Design</a> · <a href="hoard-keys-everywhere.pdf">Download as PDF</a></p>
+</section>
+</div>
+</body>
+</html>
